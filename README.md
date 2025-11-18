@@ -9,7 +9,7 @@ Sistema de gestión de reservas para restaurantes desarrollado con ASP.NET Core 9
 
 ## ?? Descripción
 
-Sistema completo de gestión de reservas que permite a los restaurantes administrar mesas, clientes, horarios y reservas de manera eficiente. Incluye diferentes roles de usuario (Administrador, Mesero, Cliente) con funcionalidades específicas para cada uno.
+Sistema completo de gestión de reservas que permite a los restaurantes administrar mesas, clientes, horarios y reservas de manera eficiente. Incluye diferentes roles de usuario (Administrador, Mesero, Cliente) con functionalities específicas para cada uno.
 
 ## ? Características Principales
 
@@ -97,8 +97,8 @@ RestaurantReservationSystem/
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/tu-usuario/RestaurantReservationSystem.git
-cd RestaurantReservationSystem
+git clone https://github.com/100robert/RestauranReservationSystem.git
+cd RestauranReservationSystem
 ```
 
 ### 2. Configurar la cadena de conexión
@@ -247,9 +247,9 @@ Este proyecto está bajo la Licencia MIT. Ver el archivo [LICENSE](LICENSE) para 
 
 ## ????? Autor
 
-**Tu Nombre**
-- GitHub: [@tu-usuario](https://github.com/tu-usuario)
-- LinkedIn: [Tu Perfil](https://linkedin.com/in/tu-perfil)
+**Robert**
+- GitHub: [@100robert](https://github.com/100robert)
+- Proyecto: [Restaurant Reservation System](https://github.com/100robert/RestauranReservationSystem)
 
 ## ?? Agradecimientos
 
