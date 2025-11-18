@@ -1,0 +1,22 @@
+@model X.PagedList.IPagedList
+@using X.PagedList.Mvc.Core
+@{
+ var action = ViewData["action"]?.ToString() ?? ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+ var controller = ViewData["controller"]?.ToString() ?? ViewContext.RouteData.Values["controller"]?.ToString();
+ var route = ViewData["route"] as object; // opcional anonymous object
+}
+@if (Model != null)
+{
+ <nav aria-label="Paginación" class="d-flex justify-content-center">
+ @Html.PagedListPager(Model, page => Url.Action(action, controller, route == null ? new { page } : Merge(new { page }, route)))
+ </nav>
+}
+@functions {
+ public object Merge(object a, object b)
+ {
+ var dict = new System.Dynamic.ExpandoObject() as IDictionary<string, object>;
+ foreach (var p in a.GetType().GetProperties()) dict[p.Name] = p.GetValue(a);
+ foreach (var p in b.GetType().GetProperties()) dict[p.Name] = p.GetValue(b);
+ return dict;
+ }
+}

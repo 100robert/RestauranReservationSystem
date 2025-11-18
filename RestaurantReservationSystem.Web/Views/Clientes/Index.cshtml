@@ -1,0 +1,165 @@
+@model X.PagedList.IPagedList<RestaurantReservationSystem.Web.DTOs.ClienteDto>
+@using X.PagedList.Mvc.Core
+@{
+ ViewData["Title"] = "Clientes";
+ var stats = ViewBag.Stats as IDictionary<int, dynamic>; // opcional: { [clienteId]: { count:int, last:DateTime? } }
+ string q = ViewContext.HttpContext.Request.Query["q"].ToString();
+ string orden = ViewContext.HttpContext.Request.Query["orden"].ToString(); // nombre|mas|reciente
+}
+
+<style>
+ .table tbody tr:hover { filter: brightness(0.98); }
+ .th-sort { cursor:pointer; user-select:none; }
+ .th-sort .arrow { opacity:.5; margin-left:.25rem; }
+</style>
+
+<div class="container py-3 py-lg-4">
+ <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+ <div>
+ <h1 class="h3 mb-1">Clientes</h1>
+ <p class="text-muted mb-0">Gestiona tus clientes y su historial</p>
+ </div>
+ <a asp-action="Create" class="btn btn-success"><i class="fas fa-user-plus"></i> Nuevo Cliente</a>
+ </div>
+
+ <partial name="_TempDataMessages" />
+
+ <div class="card shadow-sm mb-3">
+ <div class="card-body">
+ <form method="get" class="row g-2 align-items-end" id="filterForm">
+ <div class="col-12 col-md-6">
+ <label class="form-label">Búsqueda</label>
+ <div class="input-group">
+ <span class="input-group-text"><i class="fas fa-search"></i></span>
+ <input type="text" name="q" id="q" class="form-control" placeholder="Nombre o email" value="@q" />
+ </div>
+ </div>
+ <div class="col-12 col-md-4">
+ <label class="form-label">Ordenar por</label>
+ <select name="orden" id="orden" class="form-select">
+ <option value="nombre" selected="@(orden=="" || orden=="nombre")">Nombre A-Z</option>
+ <option value="mas" selected="@(orden=="mas")">Más reservas</option>
+ <option value="reciente" selected="@(orden=="reciente")">Última reserva reciente</option>
+ </select>
+ </div>
+ <div class="col-12 col-md-2 d-flex gap-2">
+ <button class="btn btn-primary w-100" type="submit"><i class="fas fa-filter"></i> Filtrar</button>
+ <a asp-action="Index" class="btn btn-secondary w-100"><i class="fas fa-redo"></i> Limpiar</a>
+ </div>
+ </form>
+ </div>
+ </div>
+
+ <div class="card shadow-sm">
+ <div class="card-body p-0">
+ @if (Model != null && Model.Any())
+ {
+ <div class="table-responsive">
+ <table id="clientesTable" class="table table-hover align-middle mb-0">
+ <thead class="table-light">
+ <tr>
+ <th class="th-sort" data-sort="nombre">Nombre <span class="arrow">?</span></th>
+ <th class="th-sort" data-sort="email">Email <span class="arrow">?</span></th>
+ <th class="th-sort" data-sort="telefono">Teléfono <span class="arrow">?</span></th>
+ <th class="th-sort" data-sort="reservas">Reservas <span class="arrow">?</span></th>
+ <th class="th-sort" data-sort="ultima">Última Reserva <span class="arrow">?</span></th>
+ <th class="text-end">Acciones</th>
+ </tr>
+ </thead>
+ <tbody>
+ @foreach (var c in Model)
+ {
+ int count =0; DateTime? last = null;
+ if (stats != null && stats.TryGetValue(c.Id, out var s))
+ {
+ try { count = (int)(s.count ??0); } catch {}
+ try { last = (DateTime?)(s.last); } catch {}
+ }
+ <tr>
+ <td data-nombre="@c.Nombre"><strong>@c.Nombre</strong></td>
+ <td data-email="@c.Email"><a href="mailto:@c.Email">@c.Email</a></td>
+ <td data-telefono="@c.Telefono"><a href="tel:@c.Telefono">@c.Telefono</a></td>
+ <td data-reservas="@count">@count</td>
+ <td data-ultima="@((last.HasValue? last.Value.ToString("yyyy-MM-dd"):""))">
+ @(last.HasValue ? last.Value.ToString("dd MMM yyyy") : "-")
+ </td>
+ <td class="text-end">
+ <div class="btn-group">
+ <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-info"><i class="fas fa-id-card"></i> Perfil</a>
+ <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-warning"><i class="fas fa-edit"></i></a>
+ <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></a>
+ </div>
+ </td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
+ <div class="d-flex justify-content-between align-items-center p-3 border-top">
+ <div class="text-muted small">Mostrando @Model.FirstItemOnPage-@Model.LastItemOnPage de @Model.TotalItemCount</div>
+ <nav>
+ @Html.PagedListPager(Model, page => Url.Action("Index", new { page, q, orden }))
+ </nav>
+ </div>
+ }
+ else
+ {
+ <div class="text-center p-5">
+ <i class="fas fa-users-slash fa-3x text-muted mb-3"></i>
+ <h5 class="mb-1">No hay clientes</h5>
+ <p class="text-muted">Crea un nuevo cliente</p>
+ <a asp-action="Create" class="btn btn-success"><i class="fas fa-user-plus"></i> Nuevo Cliente</a>
+ </div>
+ }
+ </div>
+ </div>
+</div>
+
+@section Scripts {
+<script>
+ const table = document.getElementById('clientesTable');
+ const q = document.getElementById('q');
+ const ordenSel = document.getElementById('orden');
+
+ // Búsqueda rápida client-side
+ q?.addEventListener('input', () => {
+ const val = q.value.trim().toLowerCase();
+ table?.querySelectorAll('tbody tr').forEach(tr => {
+ const hay = tr.innerText.toLowerCase().includes(val);
+ tr.style.display = hay ? '' : 'none';
+ });
+ });
+
+ // Sorting on headers
+ if (table){
+ let sortState = {};
+ table.querySelectorAll('thead .th-sort').forEach(th => th.addEventListener('click', () => sortBy(th.dataset.sort)));
+ function sortBy(key){
+ const dir = sortState[key] === 'asc' ? 'desc' : 'asc';
+ sortState = { [key]: dir };
+ const rows = Array.from(table.querySelectorAll('tbody tr')).filter(tr => tr.style.display !== 'none');
+ const get = (tr) => {
+ switch(key){
+ case 'nombre': return tr.querySelector('[data-nombre]')?.dataset.nombre || '';
+ case 'email': return tr.querySelector('[data-email]')?.dataset.email || '';
+ case 'telefono': return tr.querySelector('[data-telefono]')?.dataset.telefono || '';
+ case 'reservas': return parseInt(tr.querySelector('[data-reservas]')?.dataset.reservas||'0');
+ case 'ultima': return tr.querySelector('[data-ultima]')?.dataset.ultima || '';
+ }
+ return '';
+ };
+ rows.sort((a,b)=>{
+ const va = get(a), vb = get(b);
+ if (!isNaN(va) && !isNaN(vb)) return dir==='asc' ? va - vb : vb - va;
+ return dir==='asc' ? (''+va).localeCompare(''+vb) : (''+vb).localeCompare(''+va);
+ });
+ const tbody = table.querySelector('tbody'); rows.forEach(r=>tbody.appendChild(r));
+ }
+ // Apply order dropdown initial
+ if (ordenSel){
+ if (ordenSel.value==='mas') sortBy('reservas');
+ if (ordenSel.value==='reciente') sortBy('ultima');
+ if (ordenSel.value==='nombre') sortBy('nombre');
+ }
+</script>
+}

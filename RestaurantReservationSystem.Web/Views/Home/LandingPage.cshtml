@@ -1,0 +1,379 @@
+@model RestaurantReservationSystem.Web.ViewModels.LandingPageViewModel
+@{
+    ViewData["Title"] = "Restaurant Reservations";
+    Layout = "~/Views/Shared/_LayoutPublic.cshtml";
+}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        overflow-x: hidden;
+    }
+
+    /* Hero Section con imagen de fondo */
+    .hero-fullscreen {
+        position: relative;
+        height: 100vh;
+        background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1920') center/cover no-repeat;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-align: center;
+    }
+
+    /* Si quieres usar tu propia imagen, cambia la URL arriba */
+
+    .hero-content {
+        max-width: 900px;
+        padding: 2rem;
+        animation: fadeInUp 1s ease;
+    }
+
+    @@keyframes fadeInUp {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .hero-title {
+        font-size: clamp(3rem, 8vw, 6rem);
+        font-weight: 800;
+        margin-bottom: 1rem;
+        line-height: 1.1;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        letter-spacing: -2px;
+    }
+
+    .hero-subtitle {
+        font-size: clamp(1.2rem, 3vw, 1.8rem);
+        font-weight: 300;
+        margin-bottom: 2.5rem;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-hero {
+        padding: 1rem 2.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s;
+        border: 2px solid white;
+    }
+
+    .btn-hero-primary {
+        background: white;
+        color: #1d1d1f;
+        border-color: white;
+    }
+
+        .btn-hero-primary:hover {
+            background: transparent;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+        }
+
+    .btn-hero-secondary {
+        background: transparent;
+        color: white;
+        border-color: white;
+    }
+
+        .btn-hero-secondary:hover {
+            background: white;
+            color: #1d1d1f;
+            transform: translateY(-3px);
+        }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        animation: bounce 2s infinite;
+    }
+
+    @@keyframes bounce {
+        0%, 20%, 50%, 80%, 100%
+
+    {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    40% {
+        transform: translateX(-50%) translateY(-10px);
+    }
+
+    60% {
+        transform: translateX(-50%) translateY(-5px);
+    }
+
+    }
+
+    .scroll-indicator i {
+        font-size: 2rem;
+        color: white;
+        opacity: 0.8;
+    }
+
+    /* Features Section */
+    .features-section {
+        padding: 100px 0;
+        background: white;
+    }
+
+    .section-title {
+        text-align: center;
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 800;
+        color: #1d1d1f;
+        margin-bottom: 4rem;
+        letter-spacing: -1px;
+    }
+
+    .feature-card {
+        text-align: center;
+        padding: 2rem;
+        transition: transform 0.3s;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+    .feature-icon {
+        font-size: 3rem;
+        color: #0071e3;
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1d1d1f;
+        margin-bottom: 1rem;
+    }
+
+    .feature-description {
+        color: #6e6e73;
+        line-height: 1.6;
+    }
+
+    /* Image Section (alternating) */
+    .image-text-section {
+        padding: 100px 0;
+        background: #f5f5f7;
+    }
+
+    .image-text-row {
+        display: flex;
+        align-items: center;
+        gap: 4rem;
+        margin-bottom: 4rem;
+    }
+
+        .image-text-row:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+    .image-col img {
+        width: 100%;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .text-col h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1d1d1f;
+        margin-bottom: 1rem;
+    }
+
+    .text-col ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .text-col li {
+        padding: 0.75rem 0;
+        color: #1d1d1f;
+        font-size: 1.05rem;
+    }
+
+        .text-col li i {
+            color: #0071e3;
+            margin-right: 0.75rem;
+            font-size: 1.2rem;
+        }
+
+    /* CTA Section */
+    .cta-section {
+        padding: 100px 0;
+        background: #1d1d1f;
+        color: white;
+        text-align: center;
+    }
+
+    .cta-title {
+        font-size: clamp(2rem, 5vw, 3rem);
+        font-weight: 800;
+        margin-bottom: 1rem;
+    }
+
+    .cta-subtitle {
+        font-size: 1.3rem;
+        margin-bottom: 2.5rem;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .btn-cta {
+        padding: 1.2rem 3rem;
+        font-size: 1.2rem;
+        font-weight: 600;
+        background: white;
+        color: #1d1d1f;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s;
+    }
+
+        .btn-cta:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+            color: #1d1d1f;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .hero-buttons
+
+    {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .btn-hero {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .image-text-row,
+    .image-text-row:nth-child(even) {
+        flex-direction: column;
+    }
+
+    }
+</style>
+
+<!-- Hero Fullscreen -->
+<section class="hero-fullscreen">
+    <div class="hero-content">
+        <h1 class="hero-title">@Model.RestaurantName</h1>
+        <p class="hero-subtitle">@Model.RestaurantDescription</p>
+        <div class="hero-buttons">
+            <a href="/Identity/Account/Login" class="btn-hero btn-hero-primary">
+                <i class="fas fa-sign-in-alt me-2"></i>Iniciar Sesión
+            </a>
+            <a href="/Identity/Account/Register" class="btn-hero btn-hero-secondary">
+                <i class="fas fa-user-plus me-2"></i>Regístrate
+            </a>
+        </div>
+    </div>
+    <div class="scroll-indicator">
+        <i class="fas fa-chevron-down"></i>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title">¿Por qué elegirnos?</h2>
+        <div class="row g-4">
+            @foreach (var feature in Model.Features)
+            {
+                <div class="col-md-6 col-lg-3">
+                    <div class="feature-card">
+                        <i class="fas @feature.Icon feature-icon"></i>
+                        <h5 class="feature-title">@feature.Title</h5>
+                        <p class="feature-description">@feature.Description</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Benefits Section -->
+<section class="image-text-section">
+    <div class="container">
+        <div class="row image-text-row">
+            <div class="col-md-6 image-col">
+                <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800" alt="Para Clientes" />
+            </div>
+            <div class="col-md-6 text-col">
+                <h3>Para Clientes</h3>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> Reserva mesas fácilmente en segundos</li>
+                    <li><i class="fas fa-check-circle"></i> Visualiza disponibilidad en tiempo real</li>
+                    <li><i class="fas fa-check-circle"></i> Accede a tu historial de reservas</li>
+                    <li><i class="fas fa-check-circle"></i> Cancela o modifica cuando lo necesites</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="row image-text-row">
+            <div class="col-md-6 image-col">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800" alt="Para Restaurantes" />
+            </div>
+            <div class="col-md-6 text-col">
+                <h3>Para Restaurantes</h3>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> Gestión completa de mesas y turnos</li>
+                    <li><i class="fas fa-check-circle"></i> Reportes detallados y estadísticas</li>
+                    <li><i class="fas fa-check-circle"></i> Control de personal y asignaciones</li>
+                    <li><i class="fas fa-check-circle"></i> Análisis de ocupación y tendencias</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <h2 class="cta-title">¿Listo para comenzar?</h2>
+        <p class="cta-subtitle">Únete a miles de restaurantes que confían en nosotros</p>
+        <a href="/Identity/Account/Register" class="btn-cta">
+            <i class="fas fa-rocket me-2"></i>Comenzar Ahora
+        </a>
+    </div>
+</section>

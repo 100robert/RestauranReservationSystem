@@ -1,0 +1,38 @@
+@{
+ var id = ViewData["id"]?.ToString() ?? "0";
+ var controller = ViewData["controller"]?.ToString() ?? ViewContext.RouteData.Values["controller"]?.ToString();
+ bool isAdmin = User.IsInRole("Administrador");
+ bool isMesero = User.IsInRole("Mesero");
+ bool canCreate = false;
+ bool canEdit = false;
+ bool canDelete = false;
+
+ if (isAdmin)
+ {
+ canCreate = canEdit = canDelete = true;
+ }
+ else if (isMesero)
+ {
+ if (string.Equals(controller, "Reservas", System.StringComparison.OrdinalIgnoreCase))
+ {
+ canCreate = true;
+ canEdit = true;
+ canDelete = false; // borrar sólo admin
+ }
+ }
+}
+<div class="d-flex gap-2">
+ @if (canCreate)
+ {
+ <a asp-controller="@controller" asp-action="Create" class="btn btn-success"><i class="fas fa-plus"></i> Crear</a>
+ }
+ @if (canEdit)
+ {
+ <a asp-controller="@controller" asp-action="Edit" asp-route-id="@id" class="btn btn-warning"><i class="fas fa-edit"></i> Editar</a>
+ }
+ @if (canDelete)
+ {
+ <a asp-controller="@controller" asp-action="Delete" asp-route-id="@id" class="btn btn-danger"><i class="fas fa-trash"></i> Eliminar</a>
+ }
+ <a asp-controller="@controller" asp-action="Index" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Volver</a>
+</div>

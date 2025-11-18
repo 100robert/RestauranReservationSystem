@@ -1,0 +1,46 @@
+@model RestaurantReservationSystem.Web.Controllers.DiagnosticsViewModel
+@{
+ ViewData["Title"] = "Diagnostics";
+}
+<div class="container py-3">
+ <h1 class="h4 mb-3">Diagnostics</h1>
+ <div class="row g-3">
+ <div class="col-md-6">
+ <div class="card shadow-sm">
+ <div class="card-header">Identity</div>
+ <div class="card-body">
+ <div>Estado: <span class="badge bg-@(Model.IdentityOk?"success":"danger")">@(Model.IdentityOk?"OK":"Error")</span></div>
+ <ul class="mt-2">
+ @foreach (var r in Model.IdentityRoles){
+ <li>@r.role: <strong>@(r.exists?"Sí":"No")</strong></li>
+ }
+ </ul>
+ <div>Admin seed: <strong>@(Model.DemoAdminExists?"Sí":"No")</strong></div>
+ </div>
+ </div>
+ </div>
+ <div class="col-md-6">
+ <div class="card shadow-sm">
+ <div class="card-header">Dominio (EF6)</div>
+ <div class="card-body">
+ <div>Estado: <span class="badge bg-@(Model.Ef6Ok?"success":"danger")">@(Model.Ef6Ok?"OK":"Error")</span></div>
+ <ul class="mt-2">
+ <li>Clientes: <strong>@Model.Clientes</strong></li>
+ <li>Mesas: <strong>@Model.Mesas</strong></li>
+ <li>Reservas: <strong>@Model.Reservas</strong></li>
+ <li>Usuarios (dominio): <strong>@Model.Usuarios</strong></li>
+ <li>Confirmadas hoy: <strong>@Model.ConfirmadasHoy</strong></li>
+ </ul>
+ @if (Model.Errors?.Count >0){
+ <div class="alert alert-danger mt-3">
+ <div class="fw-bold">Errores:</div>
+ <ul class="mb-0">
+ @foreach (var e in Model.Errors){<li>@e</li>}
+ </ul>
+ </div>
+ }
+ </div>
+ </div>
+ </div>
+ </div>
+</div>

@@ -1,0 +1,15 @@
+@{
+ var titulo = ViewData["titulo"]?.ToString() ?? "";
+ var numero = ViewData["numero"]?.ToString() ?? "0";
+ var icono = ViewData["icono"]?.ToString() ?? "fas fa-chart-bar";
+ var color = ViewData["color"]?.ToString() ?? "bg-primary";
+}
+<div class="card text-white @color shadow-sm h-100">
+ <div class="card-body d-flex align-items-center justify-content-between">
+ <div>
+ <div class="text-uppercase small opacity-75">@titulo</div>
+ <div class="display-6 fw-bold">@numero</div>
+ </div>
+ <div class="opacity-75" style="font-size:2rem;"><i class="@icono"></i></div>
+ </div>
+</div>

@@ -1,0 +1,73 @@
+@model RestaurantReservationSystem.Web.DTOs.ClienteCreateDto
+@{
+ var action = ViewData["action"]?.ToString() ?? ViewContext.RouteData.Values["action"]?.ToString() ?? "Create";
+ var method = ViewData["method"]?.ToString() ?? "post";
+ var controller = ViewData["controller"]?.ToString();
+ var formId = ViewData["formId"]?.ToString() ?? "clienteForm";
+}
+@if (string.IsNullOrEmpty(controller))
+{
+ <form id="@formId" asp-action="@action" method="@method">
+ @Html.AntiForgeryToken()
+ <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+ <div class="row">
+ <div class="col-md-6 mb-3">
+ <label asp-for="Nombre" class="form-label">Nombre *</label>
+ <input asp-for="Nombre" class="form-control" minlength="3" />
+ <span asp-validation-for="Nombre" class="text-danger small"></span>
+ </div>
+ <div class="col-md-6 mb-3">
+ <label asp-for="Email" class="form-label">Email *</label>
+ <input asp-for="Email" type="email" class="form-control" />
+ <span asp-validation-for="Email" class="text-danger small"></span>
+ </div>
+ </div>
+
+ <div class="row">
+ <div class="col-md-6 mb-3">
+ <label asp-for="Telefono" class="form-label">Teléfono *</label>
+ <input asp-for="Telefono" type="tel" class="form-control" />
+ <span asp-validation-for="Telefono" class="text-danger small"></span>
+ </div>
+ <div class="col-md-6 mb-3">
+ <label asp-for="Observaciones" class="form-label">Observaciones</label>
+ <textarea asp-for="Observaciones" class="form-control" rows="3" maxlength="500"></textarea>
+ <span asp-validation-for="Observaciones" class="text-danger small"></span>
+ </div>
+ </div>
+ </form>
+}
+else
+{
+ <form id="@formId" asp-action="@action" asp-controller="@controller" method="@method">
+ @Html.AntiForgeryToken()
+ <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+ <div class="row">
+ <div class="col-md-6 mb-3">
+ <label asp-for="Nombre" class="form-label">Nombre *</label>
+ <input asp-for="Nombre" class="form-control" minlength="3" />
+ <span asp-validation-for="Nombre" class="text-danger small"></span>
+ </div>
+ <div class="col-md-6 mb-3">
+ <label asp-for="Email" class="form-label">Email *</label>
+ <input asp-for="Email" type="email" class="form-control" />
+ <span asp-validation-for="Email" class="text-danger small"></span>
+ </div>
+ </div>
+
+ <div class="row">
+ <div class="col-md-6 mb-3">
+ <label asp-for="Telefono" class="form-label">Teléfono *</label>
+ <input asp-for="Telefono" type="tel" class="form-control" />
+ <span asp-validation-for="Telefono" class="text-danger small"></span>
+ </div>
+ <div class="col-md-6 mb-3">
+ <label asp-for="Observaciones" class="form-label">Observaciones</label>
+ <textarea asp-for="Observaciones" class="form-control" rows="3" maxlength="500"></textarea>
+ <span asp-validation-for="Observaciones" class="text-danger small"></span>
+ </div>
+ </div>
+ </form>
+}

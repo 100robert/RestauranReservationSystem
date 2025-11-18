@@ -1,0 +1,66 @@
+@model RestaurantReservationSystem.Web.DTOs.ReservaDto
+
+@{
+    ViewData["Title"] = "Eliminar Reserva";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-danger">
+   <div class="card-header bg-danger text-white">
+   <h3 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Eliminar Reserva</h3>
+ </div>
+   <div class="card-body">
+    <div class="alert alert-warning" role="alert">
+    <i class="fas fa-exclamation-triangle"></i>
+  <strong>¿Está seguro que desea eliminar esta reserva?</strong>
+      <p class="mb-0 mt-2">Esta acción no se puede deshacer.</p>
+ </div>
+
+     <div class="row">
+    <div class="col-md-6">
+ <dl class="row">
+  <dt class="col-sm-5">ID:</dt>
+ <dd class="col-sm-7"><strong>#@Model.Id</strong></dd>
+
+    <dt class="col-sm-5">Cliente:</dt>
+ <dd class="col-sm-7">@Model.ClienteNombre</dd>
+
+      <dt class="col-sm-5">Fecha:</dt>
+   <dd class="col-sm-7">@Model.FechaReserva.ToString("dd/MM/yyyy")</dd>
+
+  <dt class="col-sm-5">Hora:</dt>
+       <dd class="col-sm-7">@Model.HoraReserva.ToString(@"hh\:mm")</dd>
+     </dl>
+   </div>
+
+<div class="col-md-6">
+        <dl class="row">
+   <dt class="col-sm-5">Mesa:</dt>
+   <dd class="col-sm-7">Mesa @Model.MesaNumero</dd>
+
+    <dt class="col-sm-5">Personas:</dt>
+  <dd class="col-sm-7">@Model.NumeroPersonas</dd>
+
+<dt class="col-sm-5">Estado:</dt>
+      <dd class="col-sm-7">@Model.Estado</dd>
+
+   <dt class="col-sm-5">Observaciones:</dt>
+       <dd class="col-sm-7">@(Model.Observaciones ?? "-")</dd>
+   </dl>
+   </div>
+  </div>
+
+    <form asp-action="Delete" method="post">
+   <input type="hidden" asp-for="Id" />
+      <div class="d-flex gap-2 justify-content-end mt-4">
+  <a asp-action="Index" class="btn btn-secondary">
+    <i class="fas fa-arrow-left"></i> Cancelar
+     </a>
+    <button type="submit" class="btn btn-danger">
+     <i class="fas fa-trash"></i> Confirmar Eliminación
+  </button>
+   </div>
+   </form>
+   </div>
+    </div>
+</div>

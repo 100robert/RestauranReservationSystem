@@ -1,0 +1,399 @@
+@model X.PagedList.IPagedList<RestaurantReservationSystem.Web.DTOs.ReservaDto>
+@using X.PagedList.Mvc.Core
+@{
+ ViewData["Title"] = "Reservas";
+ var estados = ViewBag.Estados as List<string> ?? new List<string> { "Confirmada", "Cancelada", "Completada", "NoAsistio" };
+ var estadoActual = (ViewContext.HttpContext.Request.Query["estado"].ToString() ?? ViewBag.EstadoActual as string) ?? string.Empty;
+ var mesas = ViewBag.Mesas as IEnumerable<dynamic>; // esperado Numero / Zona / Id opcional
+ string desde = ViewContext.HttpContext.Request.Query["desde"].ToString();
+ string hasta = ViewContext.HttpContext.Request.Query["hasta"].ToString();
+ string clienteQ = ViewContext.HttpContext.Request.Query["cliente"].ToString();
+ string mesaQ = ViewContext.HttpContext.Request.Query["mesa"].ToString();
+ int pageSize = int.TryParse(ViewContext.HttpContext.Request.Query["pageSize"], out var ps) ? Math.Min(Math.Max(ps,10),100) : (Model?.PageSize ??10);
+
+ int startItem = ((Model?.PageNumber ??1) -1) * (Model?.PageSize ??10) +1;
+ int endItem = Math.Min((Model?.TotalItemCount ??0), startItem + (Model?.PageSize ??10) -1);
+}
+
+<style>
+ .table-responsive { overflow-x: auto; }
+ .table tbody tr:hover { filter: brightness(0.98); }
+ .tr-cancelada { background-color: #f5f5f5; text-decoration: line-through; }
+ .tr-completada { background-color: #eafaf1; }
+ .tr-noasistio { background-color: #fdecec; }
+ .badge-estado { font-weight:700; }
+ .badge-confirmada { background-color: #198754; }
+ .badge-cancelada { background-color: #6c757d; }
+ .badge-completada { background-color: #0d6efd; }
+ .badge-noasistio { background-color: #dc3545; }
+ .th-sort { cursor: pointer; user-select: none; }
+ .th-sort .arrow { opacity:.5; margin-left: .25rem; }
+ /* Responsive handled in responsive.css */
+</style>
+
+<div class="container py-3 py-lg-4">
+ <!-- Header -->
+ <div class="mb-3">
+ <h1 class="h3 mb-1">Reservas</h1>
+ <p class="text-muted mb-0">Gestiona todas las reservas del restaurante</p>
+ </div>
+
+ <partial name="_TempDataMessages" />
+
+ <!-- Toolbar: Acciones -->
+ <div class="d-flex flex-wrap gap-2 mb-2">
+ <a asp-controller="Reservas" asp-action="Create" class="btn btn-success">
+ <i class="fas fa-plus"></i> Nueva Reserva
+ </a>
+ <a asp-controller="Reservas" asp-action="ReporteMes" asp-route-export="pdf" class="btn btn-danger">
+ <i class="fas fa-file-pdf"></i> Descargar PDF
+ </a>
+ <a asp-controller="Reservas" asp-action="ReporteMes" class="btn btn-primary">
+ <i class="fas fa-chart-bar"></i> Generar Reporte
+ </a>
+ <button id="btnBulkCancel" class="btn btn-outline-danger d-none">
+ <i class="fas fa-ban"></i> Cancelar Seleccionadas
+ </button>
+ <button id="btnBulkComplete" class="btn btn-outline-success d-none">
+ <i class="fas fa-check"></i> Marcar Completadas
+ </button>
+ <button id="btnBulkDelete" class="btn btn-outline-secondary d-none">
+ <i class="fas fa-trash"></i> Eliminar
+ </button>
+ <div class="ms-auto d-flex align-items-center gap-2">
+ <label class="text-muted">Mostrar</label>
+ <select id="pageSize" class="form-select form-select-sm" style="width: auto">
+ <option value="10" selected="@(pageSize==10)">10</option>
+ <option value="25" selected="@(pageSize==25)">25</option>
+ <option value="50" selected="@(pageSize==50)">50</option>
+ <option value="100" selected="@(pageSize==100)">100</option>
+ </select>
+ <span class="text-muted">registros</span>
+ </div>
+ </div>
+
+ <!-- Filtros (Collapsible) -->
+ <div class="card shadow-sm mb-3">
+ <div class="card-header bg-light d-flex justify-content-between align-items-center">
+ <strong>Filtros</strong>
+ <button class="btn btn-sm btn-link" type="button" data-bs-toggle="collapse" data-bs-target="#filtrosCollapse" aria-expanded="true">
+ <i class="fas fa-sliders-h"></i>
+ </button>
+ </div>
+ <div id="filtrosCollapse" class="collapse show">
+ <div class="card-body">
+ <form method="get" class="row g-3 align-items-end" id="filterForm">
+ <div class="col-12 col-md-3">
+ <label class="form-label">Estado</label>
+ <select name="estado" class="form-select">
+ <option value="">Todas</option>
+ @foreach (var e in estados)
+ {
+ <option value="@e" selected="@(e == estadoActual)">@e</option>
+ }
+ </select>
+ </div>
+ <div class="col-6 col-md-2">
+ <label class="form-label">Desde</label>
+ <input type="date" name="desde" class="form-control" value="@desde" />
+ </div>
+ <div class="col-6 col-md-2">
+ <label class="form-label">Hasta</label>
+ <input type="date" name="hasta" class="form-control" value="@hasta" />
+ </div>
+ <div class="col-12 col-md-3">
+ <label class="form-label">Cliente</label>
+ <input type="text" name="cliente" class="form-control" placeholder="Buscar cliente por nombre o email" value="@clienteQ" />
+ </div>
+ <div class="col-12 col-md-2">
+ <label class="form-label">Mesa</label>
+ <select name="mesa" class="form-select">
+ <option value="">Todas</option>
+ @if (mesas != null)
+ {
+ foreach (var m in mesas)
+ {
+ var value = (object)m?.Id ?? (object)m?.Numero ?? "";
+ string text = m?.Numero != null ? $"{m.Numero} - {m.Zona}" : (m?.ToString() ?? "Mesa");
+ <option value="@value" selected="@(value?.ToString()==mesaQ)">@text</option>
+ }
+ }
+ </select>
+ </div>
+ <input type="hidden" name="pageSize" value="@pageSize" />
+ <div class="col-12 d-flex gap-2">
+ <button type="submit" class="btn btn-primary">
+ <i class="fas fa-filter"></i> Filtrar
+ </button>
+ <a asp-action="Index" class="btn btn-secondary">
+ <i class="fas fa-redo"></i> Limpiar
+ </a>
+ <div class="ms-auto d-flex align-items-center gap-2">
+ <i class="fas fa-search text-muted"></i>
+ <input id="quickSearch" type="text" class="form-control form-control-sm" placeholder="Búsqueda rápida en la tabla" style="max-width:260px" />
+ </div>
+ </div>
+ </form>
+ </div>
+ </div>
+ </div>
+
+ <!-- Tabla principal -->
+ <div class="card shadow-sm">
+ <div class="card-body p-0">
+ @if (Model != null && Model.Any())
+ {
+ <div class="table-responsive">
+ <table id="reservasTable" class="table table-hover align-middle mb-0">
+ <thead class="table-light">
+ <tr>
+ <th style="width:36px"><input type="checkbox" id="checkAll" /></th>
+ <th class="th-sort" data-sort="index"># <span class="arrow">?</span></th>
+ <th class="th-sort" data-sort="fecha">Fecha <span class="arrow">?</span></th>
+ <th class="th-sort" data-sort="hora">Hora <span class="arrow">?</span></th>
+ <th class="th-sort" data-sort="cliente">Cliente <span class="arrow">?</span></th>
+ <th class="th-sort col-md-hide" data-sort="mesa">Mesa <span class="arrow">?</span></th>
+ <th class="th-sort col-md-hide" data-sort="personas">Personas <span class="arrow">?</span></th>
+ <th class="th-sort col-sm-hide" data-sort="estado">Estado <span class="arrow">?</span></th>
+ <th style="width:1%">Acciones</th>
+ </tr>
+ </thead>
+ <tbody>
+ @{
+ var index = startItem -1;
+ }
+ @foreach (var r in Model)
+ {
+ index++;
+ var trClass = r.Estado == "Cancelada" ? "tr-cancelada" : r.Estado == "Completada" ? "tr-completada" : r.Estado == "NoAsistio" ? "tr-noasistio" : string.Empty;
+ var badgeClass = r.Estado == "Confirmada" ? "badge-confirmada" : r.Estado == "Cancelada" ? "badge-cancelada" : r.Estado == "Completada" ? "badge-completada" : r.Estado == "NoAsistio" ? "badge-noasistio" : "bg-secondary";
+ <tr class="@trClass">
+ <td>
+ <input type="checkbox" class="row-check" value="@r.Id" />
+ </td>
+ <td data-index="@index">@index</td>
+ <td data-fecha="@r.FechaReserva.ToString("yyyy-MM-dd")">@r.FechaReserva.ToString("dd MMM yyyy")</td>
+ <td data-hora="@r.HoraReserva">@r.HoraReserva.ToString(@"hh\:mm")</td>
+ <td data-cliente="@r.ClienteNombre">
+ <strong>@r.ClienteNombre</strong>
+ </td>
+ <td class="col-md-hide" data-mesa="@r.MesaNumero">
+ Mesa @r.MesaNumero
+ </td>
+ <td class="col-md-hide" data-personas="@r.NumeroPersonas">
+ <i class="fas fa-users me-1"></i>@r.NumeroPersonas
+ </td>
+ <td class="col-sm-hide" data-estado="@r.Estado">
+ <span class="badge badge-estado @badgeClass">@r.Estado</span>
+ </td>
+ <td>
+ <div class="btn-group">
+ <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-info" title="Ver">
+ <i class="fas fa-eye"></i>
+ </a>
+ @if (r.Estado != "Completada")
+ {
+ <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-warning" title="Editar">
+ <i class="fas fa-edit"></i>
+ </a>
+ }
+ <button type="button" class="btn btn-sm btn-outline-danger btn-cancelar" data-id="@r.Id" title="Cancelar">
+ <i class="fas fa-ban"></i>
+ </button>
+ <div class="btn-group">
+ <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+ <i class="fas fa-ellipsis-h"></i>
+ </button>
+ <ul class="dropdown-menu dropdown-menu-end">
+ <li><a class="dropdown-item" href="#" onclick="toast('Imprimiendo comprobante...'); return false;"><i class="fas fa-print me-2"></i>Imprimir comprobante</a></li>
+ <li><a class="dropdown-item" href="#" onclick="toast('Enviando email al cliente...'); return false;"><i class="fas fa-envelope me-2"></i>Enviar email</a></li>
+ <li><a class="dropdown-item" href="#" onclick="toast('Añadiendo nota...'); return false;"><i class="fas fa-sticky-note me-2"></i>Añadir nota</a></li>
+ </ul>
+ </div>
+ </div>
+ </td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
+
+ <!-- Paginación -->
+ <div class="d-flex flex-wrap align-items-center justify-content-between p-3 border-top">
+ <div class="text-muted small">
+ Mostrando @startItem-@endItem de @Model.TotalItemCount
+ </div>
+ <nav aria-label="Paginación">
+ @Html.PagedListPager(Model, page => Url.Action("Index", new {
+ page,
+ estado = estadoActual,
+ desde,
+ hasta,
+ cliente = clienteQ,
+ mesa = mesaQ,
+ pageSize
+ }))
+ </nav>
+ </div>
+ }
+ else
+ {
+ <div class="text-center p-5">
+ <i class="fas fa-clipboard-check fa-3x text-muted mb-3"></i>
+ <h5 class="mb-1">No hay reservas</h5>
+ <p class="text-muted">Crea una nueva reserva para comenzar</p>
+ <a asp-action="Create" class="btn btn-success">
+ <i class="fas fa-plus"></i> Nueva Reserva
+ </a>
+ </div>
+ }
+ </div>
+ </div>
+</div>
+
+<!-- Modal confirmación cancelar -->
+<div class="modal fade" id="confirmCancelModal" tabindex="-1" aria-hidden="true">
+ <div class="modal-dialog modal-dialog-centered">
+ <div class="modal-content">
+ <div class="modal-header">
+ <h5 class="modal-title">Confirmar cancelación</h5>
+ <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+ </div>
+ <div class="modal-body">
+ ¿Desea cancelar la reserva seleccionada?
+ </div>
+ <div class="modal-footer">
+ <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+ <button type="button" id="btnConfirmCancel" class="btn btn-danger">Cancelar Reserva</button>
+ </div>
+ </div>
+ </div>
+</div>
+
+<form id="__af" method="post">@Html.AntiForgeryToken()</form>
+
+@section Scripts {
+ <script>
+ const table = document.getElementById('reservasTable');
+ const checkAll = document.getElementById('checkAll');
+ const quickSearch = document.getElementById('quickSearch');
+ const pageSizeSel = document.getElementById('pageSize');
+ const bulkButtons = [document.getElementById('btnBulkCancel'), document.getElementById('btnBulkComplete'), document.getElementById('btnBulkDelete')];
+ const token = document.querySelector('#__af input[name="__RequestVerificationToken"]').value;
+
+ function toast(msg) {
+ if (window.RestaurantApp && RestaurantApp.showToast) { RestaurantApp.showToast(msg, 'info'); return; }
+ const el = document.createElement('div');
+ el.className = 'position-fixed top-0 end-0 p-3'; el.style.zIndex =1080;
+ el.innerHTML = `<div class="toast align-items-center text-bg-dark border-0 show" role="alert"><div class="d-flex"><div class="toast-body">${msg}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>`;
+ document.body.appendChild(el); setTimeout(() => el.remove(),2500);
+ }
+
+ // Select All / Update bulk toolbar
+ function updateBulkToolbar() {
+ const count = table ? table.querySelectorAll('tbody .row-check:checked').length :0;
+ bulkButtons.forEach(b => { if (!b) return; b.classList.toggle('d-none', count ===0); b.disabled = count ===0; });
+ }
+ if (checkAll && table) {
+ checkAll.addEventListener('change', () => {
+ table.querySelectorAll('tbody .row-check').forEach(cb => { cb.checked = checkAll.checked; });
+ updateBulkToolbar();
+ });
+ table.addEventListener('change', (e) => { if (e.target.classList.contains('row-check')) updateBulkToolbar(); });
+ }
+
+ // Quick search (filter in current page)
+ if (quickSearch && table) {
+ quickSearch.addEventListener('input', () => {
+ const q = quickSearch.value.trim().toLowerCase();
+ table.querySelectorAll('tbody tr').forEach(tr => {
+ const hay = tr.innerText.toLowerCase().includes(q);
+ tr.style.display = hay ? '' : 'none';
+ });
+ });
+ }
+
+ // Sorting by clicking header
+ if (table) {
+ let sortState = {};
+ table.querySelectorAll('thead .th-sort').forEach(th => {
+ th.addEventListener('click', () => {
+ const key = th.dataset.sort;
+ const dir = sortState[key] === 'asc' ? 'desc' : 'asc';
+ sortState = { [key]: dir };
+ const rows = Array.from(table.querySelectorAll('tbody tr')).filter(tr => tr.style.display !== 'none');
+ const getVal = (tr) => {
+ switch (key) {
+ case 'index': return parseInt(tr.querySelector('[data-index]').dataset.index) ||0;
+ case 'fecha': return tr.querySelector('[data-fecha]').dataset.fecha;
+ case 'hora': return tr.querySelector('[data-hora]').dataset.hora;
+ case 'cliente': return (tr.querySelector('[data-cliente]')?.dataset.cliente || '').toLowerCase();
+ case 'mesa': return parseInt(tr.querySelector('[data-mesa]')?.dataset.mesa || '0');
+ case 'personas': return parseInt(tr.querySelector('[data-personas]')?.dataset.personas || '0');
+ case 'estado': return (tr.querySelector('[data-estado]')?.dataset.estado || '');
+ }
+ return '';
+ };
+ rows.sort((a, b) => {
+ const va = getVal(a); const vb = getVal(b);
+ if (!isNaN(va) && !isNaN(vb)) return dir === 'asc' ? va - vb : vb - va;
+ return dir === 'asc' ? ('' + va).localeCompare('' + vb) : ('' + vb).localeCompare('' + va);
+ });
+ const tbody = table.querySelector('tbody');
+ rows.forEach(r => tbody.appendChild(r));
+ });
+ });
+ }
+
+ // Page size change
+ if (pageSizeSel) {
+ pageSizeSel.addEventListener('change', () => {
+ const url = new URL(window.location.href);
+ url.searchParams.set('pageSize', pageSizeSel.value);
+ url.searchParams.set('page', '1');
+ window.location.href = url.toString();
+ });
+ }
+
+ // Cancel single - modal and POST
+ let cancelId = null;
+ document.addEventListener('click', (e) => {
+ if (e.target.closest('.btn-cancelar')) {
+ cancelId = e.target.closest('.btn-cancelar').dataset.id;
+ const modal = new bootstrap.Modal(document.getElementById('confirmCancelModal'));
+ modal.show();
+ }
+ });
+ document.getElementById('btnConfirmCancel')?.addEventListener('click', async () => {
+ if (!cancelId) return;
+ try {
+ const resp = await fetch(`/Reservas/Cancelar/${cancelId}`, {
+ method: 'POST',
+ headers: { 'RequestVerificationToken': token }
+ });
+ if (resp.ok) { toast('Reserva cancelada'); location.reload(); }
+ else { toast('Error al cancelar'); }
+ } catch { toast('Error de red'); }
+ });
+
+ // Bulk actions
+ async function postAction(url) {
+ return fetch(url, { method: 'POST', headers: { 'RequestVerificationToken': token } });
+ }
+ document.getElementById('btnBulkCancel')?.addEventListener('click', async () => {
+ const ids = Array.from(document.querySelectorAll('.row-check:checked')).map(cb => cb.value);
+ if (ids.length ===0) return; if (!confirm(`Cancelar ${ids.length} reservas?`)) return;
+ for (const id of ids) { await postAction(`/Reservas/Cancelar/${id}`); }
+ toast('Reservas canceladas'); location.reload();
+ });
+ document.getElementById('btnBulkDelete')?.addEventListener('click', async () => {
+ const ids = Array.from(document.querySelectorAll('.row-check:checked')).map(cb => cb.value);
+ if (ids.length ===0) return; if (!confirm(`Eliminar ${ids.length} reservas?`)) return;
+ for (const id of ids) { await postAction(`/Reservas/Delete/${id}`); }
+ toast('Reservas eliminadas'); location.reload();
+ });
+ document.getElementById('btnBulkComplete')?.addEventListener('click', async () => {
+ toast('Marcar como completadas no implementado en backend');
+ });
+ </script>
+}

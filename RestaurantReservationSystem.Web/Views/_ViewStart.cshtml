@@ -1,0 +1,11 @@
+@{
+    var viewPath = ViewContext?.View?.Path ?? string.Empty;
+    if (viewPath.EndsWith("/Views/Home/LandingPage.cshtml", StringComparison.OrdinalIgnoreCase))
+    {
+        Layout = "~/Views/Shared/_LayoutPublic.cshtml";
+    }
+    else
+    {
+        Layout = "_Layout";
+    }
+}

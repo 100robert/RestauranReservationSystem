@@ -1,0 +1,48 @@
+@model RestaurantReservationSystem.Web.ViewModels.DashboardClienteViewModel
+@{ ViewData["Title"] = "Mis Reservas"; }
+<div class="container mt-4">
+ <div class="row mb-4">
+ <div class="col-md-8"><h1><i class="fas fa-calendar-check"></i> Mis Reservas</h1></div>
+ <div class="col-md-4 text-end"><a href="/Reservas/Create" class="btn btn-primary"><i class="fas fa-plus"></i> Nueva Reserva</a></div>
+ </div>
+ <div class="alert alert-info mb-4">
+ <h5>Hola, @Model.ClienteNombre</h5>
+ <p class="mb-1"><strong>Email:</strong> @Model.ClienteEmail</p>
+ <p class="mb-0"><strong>Teléfono:</strong> @Model.ClienteTelefono</p>
+ </div>
+ <div class="row mb-4">
+ <div class="col-md-4"><div class="card text-center"><div class="card-body"><h5 class="card-title">Total de Reservas</h5><h2 style="color:#1a3a52;">@Model.TotalReservas</h2></div></div></div>
+ <div class="col-md-4"><div class="card text-center"><div class="card-body"><h5 class="card-title">Confirmadas</h5><h2 style="color:#27ae60;">@Model.ReservasConfirmadas</h2></div></div></div>
+ <div class="col-md-4"><div class="card text-center"><div class="card-body"><h5 class="card-title">Canceladas</h5><h2 style="color:#e74c3c;">@Model.ReservasCanceladas</h2></div></div></div>
+ </div>
+ <div class="card mb-4">
+ <div class="card-header bg-success text-white"><h5 class="mb-0">Próximas Reservas</h5></div>
+ <div class="card-body">
+ @if(Model.ProximasReservas.Any()){
+ @foreach(var res in Model.ProximasReservas){
+ <div class="card mb-3"><div class="card-body"><div class="row">
+ <div class="col-md-3"><strong>@res.FechaReserva.ToString("dddd, dd MMMM")</strong><br/><span style="font-size:1.5rem; color:#1a3a52;">@res.HoraReserva.ToString("hh\\:mm")</span></div>
+ <div class="col-md-3"><strong>Mesa</strong><br/>#@res.Mesa?.Numero (@res.Mesa?.Zona)</div>
+ <div class="col-md-3"><strong>Personas</strong><br/>@res.NumeroPersonas</div>
+ <div class="col-md-3 text-end"><a href="/Reservas/Details/@res.Id" class="btn btn-sm btn-info">Ver</a> <a href="/Reservas/Edit/@res.Id" class="btn btn-sm btn-warning">Editar</a></div>
+ </div></div></div>
+ }
+ } else { <p class="text-muted">No tienes reservas próximas</p> }
+ </div>
+ </div>
+ <div class="card">
+ <div class="card-header bg-secondary text-white"><h5 class="mb-0">Historial de Reservas</h5></div>
+ <div class="card-body">
+ @if(Model.HistorialReservas.Any()){
+ @foreach(var res in Model.HistorialReservas){
+ <div class="row border-bottom pb-2 mb-2">
+ <div class="col-md-3">@res.FechaReserva.ToString("dd/MM/yyyy hh:mm")</div>
+ <div class="col-md-3">Mesa #@res.Mesa?.Numero</div>
+ <div class="col-md-3">@res.NumeroPersonas personas</div>
+ <div class="col-md-3"><span class="badge bg-secondary">@res.Estado</span></div>
+ </div>
+ }
+ } else { <p class="text-muted">No hay historial</p> }
+ </div>
+ </div>
+</div>

@@ -1,0 +1,37 @@
+:root{
+ --glass-bg: rgba(255,255,255,0.12);
+ --glass-brd: rgba(255,255,255,0.28);
+ --text:#e2e8f0; --accent:#10b981; --accent2:#06b6d4;
+}
+html,body{min-height:100%}
+body.glass-bg{
+ background:
+ radial-gradient(1200px600px at10% -10%, #34d39922, transparent60%),
+ radial-gradient(1000px800px at100%0%, #06b6d422, transparent60%),
+ linear-gradient(180deg, #0ea5e90a, #22c55e0a),
+ #0b1220;
+ color:var(--text);
+}
+.navbar-glass{
+ background: rgba(15,23,42,0.35);
+ backdrop-filter: blur(14px);
+ -webkit-backdrop-filter: blur(14px);
+ border-bottom:1px solid var(--glass-brd);
+}
+.glass-card{
+ background: var(--glass-bg);
+ backdrop-filter: blur(16px) saturate(140%);
+ -webkit-backdrop-filter: blur(16px) saturate(140%);
+ border:1px solid var(--glass-brd);
+ border-radius:16px;
+ box-shadow:012px30px rgba(0,0,0,.25);
+}
+.glass-btn-primary{
+ background: linear-gradient(135deg, var(--accent), var(--accent2));
+ color:#fff;border:0
+}
+.glass-btn-outline{
+ background:transparent;color:#fff;border:1px solid var(--glass-brd)
+}
+.container-narrow{max-width:960px}
+.text-muted-glass{color:#cbd5e1}

@@ -1,0 +1,32 @@
+@{
+ var id = ViewData["id"]?.ToString() ?? "confirmModal";
+ var titulo = ViewData["titulo"]?.ToString() ?? "Confirmación";
+ var mensaje = ViewData["mensaje"]?.ToString() ?? "¿Está seguro?";
+ var boton = ViewData["botonConfirmar"]?.ToString() ?? "Confirmar";
+ var accion = ViewData["accion"]?.ToString();
+}
+<div class="modal fade" id="@id" tabindex="-1" aria-hidden="true">
+ <div class="modal-dialog">
+ <div class="modal-content">
+ <div class="modal-header">
+ <h5 class="modal-title">@titulo</h5>
+ <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+ </div>
+ <div class="modal-body">@mensaje</div>
+ <div class="modal-footer">
+ <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+ @if (!string.IsNullOrEmpty(accion))
+ {
+ <form method="post" action="@accion" class="d-inline">
+ @Html.AntiForgeryToken()
+ <button type="submit" class="btn btn-danger">@boton</button>
+ </form>
+ }
+ else
+ {
+ <button type="button" class="btn btn-danger" id="btnConfirmGeneric">@boton</button>
+ }
+ </div>
+ </div>
+ </div>
+</div>

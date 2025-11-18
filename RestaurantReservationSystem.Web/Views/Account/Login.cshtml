@@ -1,0 +1,372 @@
+﻿@model RestaurantReservationSystem.Web.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sistema de Reservas</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Lado izquierdo - Imagen */
+        .login-image-side {
+            flex: 1;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1920') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 3rem;
+            position: relative;
+        }
+
+        .image-content {
+            max-width: 500px;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .image-logo {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .image-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .image-subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        /* Lado derecho - Formulario */
+        .login-form-side {
+            flex: 1;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            overflow-y: auto;
+        }
+
+        .login-form-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .form-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-subtitle {
+            color: #86868b;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-group-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #86868b;
+            transition: color 0.2s;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 2.75rem;
+            border: 2px solid #e5e5e5;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: #fafafa;
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #1d1d1f;
+                background: white;
+                box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+            }
+
+        .input-group-wrapper:focus-within .input-icon {
+            color: #1d1d1f;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.75rem;
+            font-size: 0.875rem;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            color: #1d1d1f;
+            font-weight: 500;
+        }
+
+            .checkbox-label input {
+                width: 18px;
+                height: 18px;
+                cursor: pointer;
+                accent-color: #1d1d1f;
+            }
+
+        .link {
+            color: #1d1d1f;
+            text-decoration: none;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+            .link:hover {
+                opacity: 0.7;
+            }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: #1d1d1f;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .btn-submit:hover {
+                background: #000;
+                transform: translateY(-2px);
+            }
+
+            .btn-submit:active {
+                transform: translateY(0);
+            }
+
+        .divider {
+            position: relative;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+            .divider::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 50%;
+                width: 100%;
+                height: 1px;
+                background: #e5e5e5;
+            }
+
+            .divider span {
+                position: relative;
+                background: white;
+                padding: 0 1rem;
+                color: #86868b;
+                font-size: 0.85rem;
+            }
+
+        .register-text {
+            text-align: center;
+            color: #1d1d1f;
+            font-size: 0.95rem;
+        }
+
+        .alert {
+            background: #fff5f5;
+            border: 1px solid #fed7d7;
+            color: #c53030;
+            padding: 0.875rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+        }
+
+        .text-danger {
+            color: #e53e3e !important;
+            font-size: 0.8rem;
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        /* Responsive */
+        @@media (max-width: 992px) {
+            .login-wrapper
+
+        {
+            flex-direction: column;
+        }
+
+        .login-image-side {
+            min-height: 40vh;
+            flex: none;
+        }
+
+        .login-form-side {
+            flex: 1;
+        }
+
+        .image-title {
+            font-size: 2rem;
+        }
+
+        }
+
+        @@media (max-width: 576px) {
+            .login-form-side
+
+        {
+            padding: 2rem 1.5rem;
+        }
+
+        .form-title {
+            font-size: 1.75rem;
+        }
+
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <!-- Lado izquierdo - Imagen -->
+        <div class="login-image-side">
+            <div class="image-content">
+                <div class="image-logo">
+                    <i class="fas fa-utensils fa-2x"></i>
+                </div>
+                <h1 class="image-title">Sistema de Reservas</h1>
+                <p class="image-subtitle">
+                    Gestiona tu restaurante de forma profesional.
+                    Reservas, mesas y clientes en un solo lugar.
+                </p>
+            </div>
+        </div>
+
+        <!-- Lado derecho - Formulario -->
+        <div class="login-form-side">
+            <div class="login-form-container">
+                <div class="form-header">
+                    <h2 class="form-title">Iniciar sesión</h2>
+                    <p class="form-subtitle">Ingresa tus credenciales para continuar</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert" role="alert"></div>
+
+                    <div class="form-group">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <div class="input-group-wrapper">
+                            <input asp-for="Email" class="form-control" type="email" placeholder="tu@email.com" autofocus />
+                            <i class="fas fa-envelope input-icon"></i>
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Password" class="form-label">Contraseña</label>
+                        <div class="input-group-wrapper">
+                            <input asp-for="Password" class="form-control" type="password" placeholder="••••••••" />
+                            <i class="fas fa-lock input-icon"></i>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input asp-for="RememberMe" type="checkbox" />
+                            <span>Recordarme</span>
+                        </label>
+                        <a asp-action="ForgotPassword" class="link">¿Olvidaste tu contraseña?</a>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        Iniciar sesión
+                    </button>
+
+                    <div class="divider">
+                        <span>o</span>
+                    </div>
+
+                    <div class="register-text">
+                        ¿No tienes cuenta?
+                        <a asp-action="Register" class="link">Regístrate aquí</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@3.2.12/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

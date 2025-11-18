@@ -1,0 +1,145 @@
+@model RestaurantReservationSystem.Web.DTOs.ClienteDto
+@{
+ ViewData["Title"] = "Perfil del Cliente";
+ var historial = ViewBag.Historial as IEnumerable<RestaurantReservationSystem.Web.DTOs.ReservaDto> ?? Enumerable.Empty<RestaurantReservationSystem.Web.DTOs.ReservaDto>();
+ int total = historial.Count();
+ int ultimoAnio = historial.Count(r => r.FechaReserva.Year == DateTime.Now.Year);
+ double promedio = historial.Any() ? historial.Average(r => r.NumeroPersonas) :0;
+ string mesaFav = historial.GroupBy(r => r.MesaNumero).OrderByDescending(g => g.Count()).Select(g => ("Mesa " + g.Key)).FirstOrDefault() ?? "-";
+ string horaFav = historial.GroupBy(r => r.HoraReserva).OrderByDescending(g => g.Count()).Select(g => g.Key.ToString(@"hh\:mm")).FirstOrDefault() ?? "-";
+}
+
+<style>
+ .vip { background:#fff3cd; border:1px solid #ffe69c; border-radius:.5rem; padding:.25rem .5rem; font-weight:700; }
+ .pointer { cursor:pointer }
+</style>
+
+<div class="container py-3 py-lg-4">
+ <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+ <div>
+ <h1 class="h3 mb-1">@Model.Nombre</h1>
+ <div class="mt-1">
+ <a href="mailto:@Model.Email" class="me-3"><i class="fas fa-envelope"></i> @Model.Email</a>
+ <a href="tel:@Model.Telefono"><i class="fas fa-phone"></i> @Model.Telefono</a>
+ </div>
+ </div>
+ <div>
+ @if (total >5)
+ {
+ <span class="vip"><i class="fas fa-crown text-warning"></i> Cliente VIP</span>
+ }
+ </div>
+ </div>
+
+ <div class="row g-3">
+ <!-- Información Personal -->
+ <div class="col-12 col-lg-4">
+ <div class="card h-100">
+ <div class="card-header bg-primary text-white"><i class="fas fa-id-card"></i> Información Personal</div>
+ <div class="card-body">
+ <dl class="row mb-0">
+ <dt class="col-4">Email</dt><dd class="col-8"><a href="mailto:@Model.Email">@Model.Email</a></dd>
+ <dt class="col-4">Teléfono</dt><dd class="col-8"><a href="tel:@Model.Telefono">@Model.Telefono</a></dd>
+ <dt class="col-4">Notas</dt><dd class="col-8">@(Model.Observaciones ?? "-")</dd>
+ </dl>
+ </div>
+ <div class="card-footer d-flex gap-2">
+ <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Editar</a>
+ <a href="mailto:@Model.Email" class="btn btn-outline-primary btn-sm"><i class="fas fa-paper-plane"></i> Contactar</a>
+ <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm"><i class="fas fa-trash"></i> Eliminar</a>
+ </div>
+ </div>
+ </div>
+
+ <!-- Historial de Reservas -->
+ <div class="col-12 col-lg-8">
+ <div class="card">
+ <div class="card-header bg-secondary text-white d-flex justify-content-between">
+ <span><i class="fas fa-history"></i> Historial de Reservas</span>
+ <a asp-controller="Reservas" asp-action="Index" class="btn btn-light btn-sm">Ver todas</a>
+ </div>
+ <div class="card-body p-0">
+ @if (historial.Any())
+ {
+ <div class="table-responsive">
+ <table class="table table-hover mb-0" id="historialTable">
+ <thead class="table-light">
+ <tr>
+ <th class="pointer" data-sort="fecha">Fecha</th>
+ <th>Hora</th>
+ <th>Mesa</th>
+ <th>Personas</th>
+ <th>Estado</th>
+ </tr>
+ </thead>
+ <tbody>
+ @foreach (var r in historial.OrderByDescending(x => x.FechaReserva).Take(10))
+ {
+ <tr data-id="@r.Id" class="pointer" data-bs-toggle="modal" data-bs-target="#reservaModal">
+ <td data-fecha="@r.FechaReserva.ToString("yyyy-MM-dd")">@r.FechaReserva.ToString("dd MMM yyyy")</td>
+ <td>@r.HoraReserva.ToString(@"hh\:mm")</td>
+ <td>Mesa @r.MesaNumero</td>
+ <td>@r.NumeroPersonas</td>
+ <td><span class="badge bg-@(r.Estado=="Confirmada"?"success":r.Estado=="Cancelada"?"danger":"secondary")">@r.Estado</span></td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
+ }
+ else
+ {
+ <div class="p-3 text-center text-muted">Sin reservas registradas</div>
+ }
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Estadísticas -->
+ <div class="card mt-3">
+ <div class="card-header bg-info text-white"><i class="fas fa-chart-pie"></i> Estadísticas</div>
+ <div class="card-body">
+ <div class="row g-3">
+ <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="text-muted small">Total</div><div class="h4 mb-0">@total</div></div></div>
+ <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="text-muted small">Último año</div><div class="h4 mb-0">@ultimoAnio</div></div></div>
+ <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="text-muted small">Promedio</div><div class="h4 mb-0">@promedio.ToString("0.0")</div></div></div>
+ <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="text-muted small">Mesa favorita</div><div class="h4 mb-0">@mesaFav</div></div></div>
+ <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="text-muted small">Hora favorita</div><div class="h4 mb-0">@horaFav</div></div></div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Acciones Rápidas -->
+ <div class="mt-3 d-flex flex-wrap gap-2">
+ <a asp-controller="Reservas" asp-action="Create" asp-route-clienteId="@Model.Id" class="btn btn-success"><i class="fas fa-calendar-plus"></i> Nueva Reserva para este Cliente</a>
+ <a href="mailto:@Model.Email?subject=Recordatorio%20de%20reserva" class="btn btn-outline-primary"><i class="fas fa-envelope"></i> Enviar Recordatorio Email</a>
+ <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><i class="fas fa-sticky-note"></i> Agregar Nota</a>
+ </div>
+</div>
+
+<!-- Modal detalles de reserva (placeholder) -->
+<div class="modal fade" id="reservaModal" tabindex="-1" aria-hidden="true">
+ <div class="modal-dialog"><div class="modal-content">
+ <div class="modal-header"><h5 class="modal-title">Detalle de Reserva</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+ <div class="modal-body">Selecciona una reserva para ver más detalles.</div>
+ <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button></div>
+ </div></div>
+</div>
+
+@section Scripts {
+<script>
+ // Orden por fecha en historial (client-side)
+ document.querySelector('#historialTable thead [data-sort="fecha"]')?.addEventListener('click', () => {
+ const tbody = document.querySelector('#historialTable tbody');
+ const rows = Array.from(tbody.querySelectorAll('tr'));
+ const dir = (tbody.dataset.dir = (tbody.dataset.dir === 'asc' ? 'desc' : 'asc'));
+ rows.sort((a,b)=>{
+ const va = a.querySelector('[data-fecha]').dataset.fecha;
+ const vb = b.querySelector('[data-fecha]').dataset.fecha;
+ return dir==='asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+ });
+ rows.forEach(r=>tbody.appendChild(r));
+ });
+</script>
+}

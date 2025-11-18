@@ -1,0 +1,119 @@
+@* Login Partial actualizado *@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@{
+    var user = await UserManager.GetUserAsync(User);
+    var name = user?.UserName ?? User?.Identity?.Name ?? "";
+    var roles = user != null ? await UserManager.GetRolesAsync(user) : new List<string>();
+    string roleBadges = string.Join(" ", roles.Select(r => $"<span class='badge bg-secondary me-1'>{r}</span>"));
+}
+
+<style>
+    /* Asegurar que el dropdown del usuario tenga el z-index más alto */
+    .navbar .dropdown-menu {
+        z-index: 9999 !important;
+    }
+    
+    .navbar .nav-item.dropdown {
+  position: relative;
+        z-index: 1050;
+    }
+    
+    .user-avatar {
+        border: 2px solid rgba(255, 255, 255, 0.3);
+ transition: all 0.3s ease;
+    }
+    
+    .user-avatar:hover {
+   border-color: rgba(255, 255, 255, 0.8);
+ transform: scale(1.05);
+    }
+    
+    .dropdown-menu {
+        min-width: 250px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+ border-radius: 12px;
+ padding: 0.5rem 0;
+    }
+    
+    .dropdown-item {
+        padding: 0.6rem 1.5rem;
+        transition: all 0.2s ease;
+    }
+    
+    .dropdown-item:hover {
+        background-color: #f8f9fa;
+ padding-left: 1.75rem;
+    }
+    
+    .dropdown-item i {
+        width: 20px;
+     text-align: center;
+        margin-right: 0.5rem;
+    }
+    
+    .user-info-box {
+     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+     padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        margin: 0.5rem;
+    }
+</style>
+
+@if (SignInManager.IsSignedIn(User))
+{
+    <ul class="navbar-nav ms-2">
+<li class="nav-item dropdown" style="z-index: 1050;">
+  <a class="nav-link dropdown-toggle d-flex align-items-center text-white" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <img src="https://www.gravatar.com/avatar/?d=mp&s=32" alt="avatar" class="rounded-circle me-2 user-avatar" width="32" height="32" />
+                <span class="d-none d-md-inline">@name</span>
+ </a>
+      <ul class="dropdown-menu dropdown-menu-end shadow-lg" style="z-index: 9999;">
+                <li>
+   <div class="user-info-box">
+        <div class="fw-bold mb-1">@name</div>
+           <div class="small">@Html.Raw(roleBadges)</div>
+          </div>
+         </li>
+     <li><hr class="dropdown-divider my-2" /></li>
+      <li>
+    <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+  <i class="fas fa-user text-primary"></i> Mi Perfil
+        </a>
+      </li>
+           <li>
+    <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">
+        <i class="fas fa-key text-warning"></i> Cambiar Contraseña
+          </a>
+        </li>
+         <li><hr class="dropdown-divider my-2" /></li>
+      <li class="px-3 pb-2">
+ <form asp-controller="Account" asp-action="Logout" method="post">
+          @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger w-100">
+              <i class="fas fa-right-from-bracket"></i> Cerrar Sesión
+        </button>
+      </form>
+      </li>
+          </ul>
+        </li>
+    </ul>
+}
+else
+{
+    <ul class="navbar-nav ms-2">
+        <li class="nav-item">
+      <a class="nav-link text-white" asp-controller="Account" asp-action="Login">
+           <i class="fas fa-right-to-bracket"></i> Login
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-white" asp-controller="Account" asp-action="Register">
+       <i class="fas fa-user-plus"></i> Registro
+            </a>
+        </li>
+ </ul>
+}

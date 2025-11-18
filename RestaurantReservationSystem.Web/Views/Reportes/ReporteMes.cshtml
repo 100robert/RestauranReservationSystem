@@ -1,0 +1,173 @@
+@using System.Text.Json
+@{
+ ViewData["Title"] = "Reporte Mensual";
+ int mesSel = int.TryParse(Context.Request.Query["mes"], out var m) ? m : DateTime.Now.Month;
+ int anioSel = int.TryParse(Context.Request.Query["anio"], out var a) ? a : DateTime.Now.Year;
+ int days = DateTime.DaysInMonth(anioSel, mesSel);
+ var reservasPorDia = (IEnumerable<int>) (ViewBag.ReservasPorDia ?? Enumerable.Repeat(0, days));
+ var ocupacionZona = ViewBag.OcupacionZona as IDictionary<string, double> ?? new Dictionary<string, double>{{"Interior",0},{"Terraza",0},{"VIP",0}};
+ var personasPorMesa = ViewBag.PersonasPorMesa as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>(); // { MesaNumero, Promedio }
+ var mesasMasUsadas = ViewBag.MesasMasUsadas as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>(); // { MesaNumero, Usos }
+ var resumen = ViewBag.Resumen as IDictionary<string, object> ?? new Dictionary<string, object>();
+ var detallePorDia = ViewBag.DetallePorDia as IDictionary<int, IEnumerable<RestaurantReservationSystem.Web.DTOs.ReservaDto>> ?? new Dictionary<int, IEnumerable<RestaurantReservationSystem.Web.DTOs.ReservaDto>>();
+}
+
+<div class="container py-3 py-lg-4">
+ <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+ <div>
+ <h1 class="h3 mb-1">Reporte Mensual</h1>
+ <p class="text-muted mb-0">Estadísticas y detalle del mes</p>
+ </div>
+ <div class="d-flex gap-2">
+ <a asp-action="ReporteMes" asp-route-mes="@mesSel" asp-route-anio="@anioSel" asp-route-export="pdf" class="btn btn-danger"><i class="fas fa-file-pdf"></i> Descargar PDF</a>
+ <a asp-action="ReporteMes" asp-route-mes="@mesSel" asp-route-anio="@anioSel" asp-route-export="excel" class="btn btn-success"><i class="fas fa-file-excel"></i> Descargar Excel</a>
+ </div>
+ </div>
+
+ <div class="card shadow-sm mb-3">
+ <div class="card-body">
+ <form method="get" class="row g-2 align-items-end">
+ <div class="col-12 col-md-4">
+ <label class="form-label">Mes</label>
+ <select name="mes" class="form-select">
+ @for (int i =1; i <=12; i++)
+ {
+ var monthName = System.DateTime.SpecifyKind(new System.DateTime(2000,i,1), System.DateTimeKind.Unspecified).ToString("MMMM");
+ <option value="@i" selected="@(i==mesSel)">@monthName</option>
+ }
+ </select>
+ </div>
+ <div class="col-12 col-md-3">
+ <label class="form-label">Año</label>
+ <input type="number" name="anio" class="form-control" value="@anioSel" min="2000" max="2100">
+ </div>
+ <div class="col-12 col-md-3 d-flex gap-2">
+ <button type="submit" class="btn btn-primary w-100"><i class="fas fa-chart-line"></i> Generar Reporte</button>
+ </div>
+ </form>
+ </div>
+ </div>
+
+ <div class="row g-3 mb-3">
+ <div class="col-12 col-lg-6">
+ <div class="card shadow-sm h-100">
+ <div class="card-header bg-light"><i class="fas fa-chart-line"></i> Reservas por Día</div>
+ <div class="card-body"><canvas id="chartReservasDia" height="120"></canvas></div>
+ </div>
+ </div>
+ <div class="col-12 col-lg-6">
+ <div class="card shadow-sm h-100">
+ <div class="card-header bg-light"><i class="fas fa-chart-pie"></i> Ocupación por Zona</div>
+ <div class="card-body"><canvas id="chartOcupacionZona" height="120"></canvas></div>
+ </div>
+ </div>
+ <div class="col-12 col-lg-6">
+ <div class="card shadow-sm h-100">
+ <div class="card-header bg-light"><i class="fas fa-chart-bar"></i> Personas por Mesa (Promedio)</div>
+ <div class="card-body"><canvas id="chartPersonasMesa" height="120"></canvas></div>
+ </div>
+ </div>
+ <div class="col-12 col-lg-6">
+ <div class="card shadow-sm h-100">
+ <div class="card-header bg-light"><i class="fas fa-bars"></i> Mesas Más Usadas</div>
+ <div class="card-body"><canvas id="chartMesasUsadas" height="120"></canvas></div>
+ </div>
+ </div>
+ </div>
+
+ <div class="row g-3">
+ <div class="col-12 col-lg-5">
+ <div class="card shadow-sm h-100">
+ <div class="card-header bg-light"><i class="fas fa-table"></i> Resumen del Mes</div>
+ <div class="card-body">
+ <table class="table table-sm mb-0">
+ <tbody>
+ <tr><th>Total reservas</th><td>@(resumen.ContainsKey("TotalReservas")? resumen["TotalReservas"] :0)</td></tr>
+ <tr><th>Personas promedio</th><td>@(resumen.ContainsKey("PersonasPromedio")? resumen["PersonasPromedio"] :0)</td></tr>
+ <tr><th>Mesa con mayor ocupación</th><td>@(resumen.ContainsKey("MesaTop")? resumen["MesaTop"] : "-")</td></tr>
+ <tr><th>Hora más solicitada</th><td>@(resumen.ContainsKey("HoraTop")? resumen["HoraTop"] : "-")</td></tr>
+ <tr><th>Día más ocupado</th><td>@(resumen.ContainsKey("DiaTop")? resumen["DiaTop"] : "-")</td></tr>
+ <tr><th>Ingresos estimados</th><td>@(resumen.ContainsKey("IngresosEstimados")? resumen["IngresosEstimados"] :0)</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+ <div class="col-12 col-lg-7">
+ <div class="card shadow-sm h-100">
+ <div class="card-header bg-light"><i class="fas fa-calendar-day"></i> Detalle por Día</div>
+ <div class="card-body p-0">
+ <div class="table-responsive">
+ <table class="table table-hover align-middle mb-0">
+ <thead class="table-light"><tr><th>Día</th><th>Reservas</th><th></th></tr></thead>
+ <tbody>
+ @for (int d =1; d <= days; d++)
+ {
+ var count = reservasPorDia.ElementAtOrDefault(d-1);
+ var key = d;
+ <tr data-bs-toggle="collapse" data-bs-target="#dia_@d" class="cursor-pointer">
+ <td>@d/@mesSel/@anioSel</td>
+ <td>@count</td>
+ <td class="text-end"><i class="fas fa-chevron-down"></i></td>
+ </tr>
+ <tr id="dia_@d" class="collapse">
+ <td colspan="3">
+ @if (detallePorDia.TryGetValue(key, out var reservas) && reservas.Any())
+ {
+ <div class="table-responsive">
+ <table class="table table-sm mb-0">
+ <thead><tr><th>Hora</th><th>Cliente</th><th>Mesa</th><th>Personas</th><th>Estado</th></tr></thead>
+ <tbody>
+ @foreach (var r in reservas.OrderBy(x => x.HoraReserva))
+ {
+ <tr>
+ <td>@r.HoraReserva.ToString(@"hh\:mm")</td>
+ <td>@r.ClienteNombre</td>
+ <td>Mesa @r.MesaNumero</td>
+ <td>@r.NumeroPersonas</td>
+ <td><span class="badge bg-@(r.Estado=="Confirmada"?"success":r.Estado=="Cancelada"?"danger":"secondary")">@r.Estado</span></td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
+ }
+ else
+ {
+ <div class="text-muted">Sin reservas</div>
+ }
+ </td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+
+@section Scripts {
+ <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+ <script>
+ const labelsDias = [...Array(@days).keys()].map(i => (i+1).toString());
+ const dataDias = [@string.Join(",", reservasPorDia.Select(x => x.ToString()))];
+
+ const ctx1 = document.getElementById('chartReservasDia');
+ new Chart(ctx1, { type: 'line', data: { labels: labelsDias, datasets: [{ label: 'Reservas', data: dataDias, borderColor: '#0d6efd', backgroundColor: 'rgba(13,110,253,.15)', tension:.3 }] }, options: { responsive:true, plugins:{ legend:{ display:false } } });
+
+ const zonas = [@string.Join(",", ocupacionZona.Keys.Select(k => "'" + k + "'"))];
+ const zonasVals = [@string.Join(",", ocupacionZona.Values.Select(v => v.ToString(System.Globalization.CultureInfo.InvariantCulture)))];
+ const ctx2 = document.getElementById('chartOcupacionZona');
+ new Chart(ctx2, { type: 'pie', data: { labels: zonas, datasets: [{ data: zonasVals, backgroundColor: ['#0d6efd','#20c997','#6f42c1'] }] }, options:{ responsive:true } });
+
+ const mesasLabels = [@string.Join(",", personasPorMesa.Select(m => "'Mesa " + (m.MesaNumero??m.mesaNumero??m.Mesa??"") + "'"))];
+ const mesasVals = [@string.Join(",", personasPorMesa.Select(m => ((double)(m.Promedio??m.promedio??0)).ToString(System.Globalization.CultureInfo.InvariantCulture)))];
+ new Chart(document.getElementById('chartPersonasMesa'), { type:'bar', data:{ labels: mesasLabels, datasets:[{ label:'Promedio Personas', data: mesasVals, backgroundColor:'#198754' }]}, options:{ responsive:true, plugins:{ legend:{ display:false } } }});
+
+ const usadasLabels = [@string.Join(",", mesasMasUsadas.Select(m => "'Mesa " + (m.MesaNumero??m.mesaNumero??m.Mesa??"") + "'"))];
+ const usadasVals = [@string.Join(",", mesasMasUsadas.Select(m => (int)(m.Usos??m.usos??0)))];
+ new Chart(document.getElementById('chartMesasUsadas'), { type:'bar', data:{ labels: usadasLabels, datasets:[{ label:'Usos', data: usadasVals, backgroundColor:'#fd7e14' }]}, options:{ indexAxis:'y', responsive:true, plugins:{ legend:{ display:false } } }});
+ </script>
+}

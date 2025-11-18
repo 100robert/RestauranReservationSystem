@@ -1,0 +1,39 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@{
+ bool isSignedIn = SignInManager.IsSignedIn(User);
+ bool isAdmin = User.IsInRole("Administrador");
+ bool isMesero = User.IsInRole("Mesero");
+ bool isCliente = User.IsInRole("Cliente");
+ string ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+ string active(string c) => ctrl.Equals(c, System.StringComparison.OrdinalIgnoreCase) ? "active fw-bold text-primary" : "";
+}
+@if (!isSignedIn)
+{
+ <li class="nav-item"><a class="nav-link @active("Home")" asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Inicio</a></li>
+}
+else
+{
+ if (isAdmin)
+ {
+ <li class="nav-item"><a class="nav-link @active("Home")" asp-controller="Home" asp-action="DashboardAdmin"><i class="fas fa-gauge"></i> Panel Admin</a></li>
+ }
+ if (isMesero)
+ {
+ <li class="nav-item"><a class="nav-link @active("Home")" asp-controller="Home" asp-action="DashboardMesero"><i class="fas fa-bell-concierge"></i> Mi Turno</a></li>
+ }
+ if (isCliente)
+ {
+ <li class="nav-item"><a class="nav-link @active("Home")" asp-controller="Home" asp-action="DashboardCliente"><i class="fas fa-calendar-check"></i> Mis Reservas</a></li>
+ }
+}
+<li class="nav-item"><a class="nav-link @active("Reservas")" asp-controller="Reservas" asp-action="Index"><i class="fas fa-calendar"></i> Reservas</a></li>
+<li class="nav-item"><a class="nav-link @active("Clientes")" asp-controller="Clientes" asp-action="Index"><i class="fas fa-people-group"></i> Clientes</a></li>
+<li class="nav-item"><a class="nav-link @active("Mesas")" asp-controller="Mesas" asp-action="Index"><i class="fas fa-chair"></i> Mesas</a></li>
+@if (isAdmin)
+{
+ <li class="nav-item"><a class="nav-link @active("Usuarios")" asp-controller="Usuarios" asp-action="Index"><i class="fas fa-user-gear"></i> Usuarios</a></li>
+ <li class="nav-item"><a class="nav-link @active("Reportes")" asp-controller="Reportes" asp-action="ReporteMes"><i class="fas fa-chart-bar"></i> Reportes</a></li>
+ <li class="nav-item"><a class="nav-link @active("Diagnostics")" asp-controller="Diagnostics" asp-action="Index"><i class="fas fa-stethoscope"></i> Diagnostics</a></li>
+}

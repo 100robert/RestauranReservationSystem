@@ -1,0 +1,320 @@
+@model X.PagedList.IPagedList<RestaurantReservationSystem.Web.DTOs.MesaDto>
+@using X.PagedList.Mvc.Core
+@{
+ ViewData["Title"] = "Gestión de Mesas";
+ var all = Model?.ToList() ?? new List<RestaurantReservationSystem.Web.DTOs.MesaDto>();
+ var zonas = ViewBag.Zonas as IEnumerable<string> ?? new[] { "Interior", "Terraza", "VIP" };
+ var estados = ViewBag.Estados as IEnumerable<string> ?? new[] { "Disponible", "Ocupada", "Reservada", "Mantenimiento" };
+ var zonaSel = (string)(ViewContext.HttpContext.Request.Query["zona"].ToString() ?? ViewBag.ZonaActual as string ?? "");
+ var estadoSel = (string)(ViewContext.HttpContext.Request.Query["estado"].ToString() ?? "");
+}
+
+<style>
+ .toggle-view .btn { border-radius:999px; }
+ .estado-badge { font-weight:700; }
+ .estado-Disponible { background:#198754 !important; }
+ .estado-Ocupada { background:#dc3545 !important; }
+ .estado-Reservada { background:#f0ad4e !important; color:#212529; }
+ .estado-Mantenimiento { background:#6c757d !important; }
+
+ .mesa-item { cursor: pointer; border:0; box-shadow:0 .25rem .75rem rgba(0,0,0,.06); transition: transform .15s ease, box-shadow .15s ease; }
+ .mesa-item:hover { transform: translateY(-2px); box-shadow:0 .5rem1rem rgba(0,0,0,.12); }
+ .mesa-num { font-size:1.5rem; font-weight:800; }
+ .mesa-cap { font-size: .9rem; }
+
+ .zone-card { border:0; box-shadow:0 .25rem .75rem rgba(0,0,0,.06); }
+ .zone-title { font-weight:700; }
+
+ .map-view { display:block; }
+ .table-view { display:none; }
+</style>
+
+<div class="container py-3 py-lg-4">
+ <!-- Header -->
+ <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+ <div>
+ <h1 class="h3 mb-1">Gestión de Mesas</h1>
+ <p class="text-muted mb-0">Vista general de disponibilidad</p>
+ </div>
+ <div class="toggle-view btn-group" role="group">
+ <button type="button" class="btn btn-outline-secondary active" id="btnMapa"><i class="fas fa-border-all me-1"></i> Mapa Visual</button>
+ <button type="button" class="btn btn-outline-secondary" id="btnTabla"><i class="fas fa-table me-1"></i> Tabla</button>
+ </div>
+ </div>
+
+ <partial name="_TempDataMessages" />
+
+ <!-- Filtros -->
+ <div class="card shadow-sm mb-3">
+ <div class="card-body">
+ <form method="get" class="row g-2 align-items-end" id="filterForm">
+ <div class="col-12 col-md-3">
+ <label class="form-label">Zona</label>
+ <select class="form-select" name="zona" id="zonaSel">
+ <option value="">Todas</option>
+ @foreach (var z in zonas)
+ {
+ <option value="@z" selected="@(z == zonaSel)">@z</option>
+ }
+ </select>
+ </div>
+ <div class="col-12 col-md-3">
+ <label class="form-label">Estado</label>
+ <select class="form-select" name="estado" id="estadoSel">
+ <option value="">Todos</option>
+ @foreach (var e in estados)
+ {
+ <option value="@e" selected="@(e == estadoSel)">@e</option>
+ }
+ </select>
+ </div>
+ <div class="col-12 col-md-6 d-flex gap-2 justify-content-md-end">
+ <a asp-controller="Mesas" asp-action="Create" class="btn btn-success">
+ <i class="fas fa-plus"></i> Nueva Mesa
+ </a>
+ <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Aplicar</button>
+ <a asp-action="Index" class="btn btn-secondary"><i class="fas fa-redo"></i> Limpiar</a>
+ </div>
+ </form>
+ </div>
+ </div>
+
+ <!-- VISTA MAPA -->
+ <div id="mapView" class="map-view">
+ @{ var data = all.Where(m => string.IsNullOrEmpty(zonaSel) || m.Zona == zonaSel).Where(m => string.IsNullOrEmpty(estadoSel) || m.Estado == estadoSel).GroupBy(m => m.Zona).OrderBy(g => g.Key); }
+ @if (!data.Any())
+ {
+ <div class="text-center p-5 border rounded-3">
+ <i class="fas fa-chair fa-3x text-muted mb-3"></i>
+ <h5 class="mb-1">No hay mesas para los filtros seleccionados</h5>
+ <p class="text-muted">Ajusta los filtros o crea una nueva mesa</p>
+ </div>
+ }
+ else
+ {
+ foreach (var zone in data)
+ {
+ var zoneKey = zone.Key ?? "Zona";
+ var rowClass = zoneKey == "Interior" ? "row row-cols-2 row-cols-md-4 g-3" : "row row-cols-2 row-cols-md-3 g-3";
+ <div class="card zone-card mb-3">
+ <div class="card-header bg-light d-flex align-items-center justify-content-between">
+ <span class="zone-title"><i class="fas fa-layer-group me-1"></i> @zoneKey</span>
+ <span class="text-muted small">@zone.Count() mesa(s)</span>
+ </div>
+ <div class="card-body">
+ <div class="@rowClass">
+ @foreach (var m in zone.OrderBy(x => x.Numero))
+ {
+ var badgeCls = m.Estado == "Disponible" ? "estado-Disponible" : m.Estado == "Ocupada" ? "estado-Ocupada" : m.Estado == "Reservada" ? "estado-Reservada" : "estado-Mantenimiento";
+ <div class="col">
+ <div class="card mesa-item" data-id="@m.Id" data-numero="@m.Numero" data-zona="@m.Zona" data-capacidad="@m.Capacidad" data-estado="@m.Estado">
+ <div class="card-body d-flex align-items-center justify-content-between">
+ <div>
+ <div class="mesa-num">#@m.Numero</div>
+ <div class="mesa-cap text-muted"><i class="fas fa-users me-1"></i> Capacidad @m.Capacidad</div>
+ </div>
+ <span class="badge estado-badge @badgeCls">@m.Estado</span>
+ </div>
+ </div>
+ </div>
+ }
+ </div>
+ </div>
+ </div>
+ }
+ }
+ </div>
+
+ <!-- VISTA TABLA -->
+ <div id="tableView" class="table-view">
+ @if (Model != null && Model.Any())
+ {
+ <div class="card shadow-sm">
+ <div class="table-responsive">
+ <table class="table table-hover align-middle mb-0">
+ <thead class="table-light">
+ <tr>
+ <th>Número</th>
+ <th>Zona</th>
+ <th>Capacidad</th>
+ <th>Estado</th>
+ <th class="text-end">Acciones</th>
+ </tr>
+ </thead>
+ <tbody>
+ @foreach (var m in Model)
+ {
+ var badgeCls = m.Estado == "Disponible" ? "bg-success" : m.Estado == "Ocupada" ? "bg-danger" : m.Estado == "Reservada" ? "bg-warning text-dark" : "bg-secondary";
+ <tr>
+ <td><strong>@m.Numero</strong></td>
+ <td>@m.Zona</td>
+ <td><i class="fas fa-users me-1"></i>@m.Capacidad</td>
+ <td><span class="badge @badgeCls">@m.Estado</span></td>
+ <td class="text-end">
+ <div class="btn-group">
+ <a asp-action="Details" asp-route-id="@m.Id" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a>
+ <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-warning"><i class="fas fa-edit"></i></a>
+ </div>
+ </td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
+
+ <div class="d-flex justify-content-between align-items-center p-3 border-top">
+ <div class="text-muted small">Mostrando @Model.FirstItemOnPage-@Model.LastItemOnPage de @Model.TotalItemCount</div>
+ <nav>
+ @Html.PagedListPager(Model, page => Url.Action("Index", new { page, zona = zonaSel, estado = estadoSel }))
+ </nav>
+ </div>
+ </div>
+ }
+ else
+ {
+ <div class="text-center p-5">
+ <i class="fas fa-table-list fa-3x text-muted mb-3"></i>
+ <h5 class="mb-1">No hay mesas</h5>
+ <a asp-action="Create" class="btn btn-success"><i class="fas fa-plus"></i> Nueva Mesa</a>
+ </div>
+ }
+ </div>
+</div>
+
+<!-- MODAL Mesa Detalle / Acciones -->
+<div class="modal fade" id="mesaModal" tabindex="-1" aria-hidden="true">
+ <div class="modal-dialog modal-dialog-centered">
+ <div class="modal-content">
+ <div class="modal-header">
+ <h5 class="modal-title" id="mesaModalTitle">Mesa</h5>
+ <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+ </div>
+ <div class="modal-body">
+ <div id="mesaInfo" class="mb-2 text-muted"></div>
+ <div class="d-flex gap-2 align-items-center mb-2">
+ <label class="fw-bold me-2">Estado:</label>
+ <span id="mesaEstadoBadge" class="badge"></span>
+ </div>
+ <div id="mesaExtra" class="small text-muted"></div>
+ </div>
+ <div class="modal-footer flex-wrap">
+ <div class="btn-group dropup me-auto">
+ <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+ Cambiar Estado
+ </button>
+ <ul class="dropdown-menu">
+ <li><a class="dropdown-item estadoOpt" data-estado="Disponible" href="#">Disponible</a></li>
+ <li><a class="dropdown-item estadoOpt" data-estado="Ocupada" href="#">Ocupada</a></li>
+ <li><a class="dropdown-item estadoOpt" data-estado="Reservada" href="#">Reservada</a></li>
+ <li><a class="dropdown-item estadoOpt" data-estado="Mantenimiento" href="#">Mantenimiento</a></li>
+ </ul>
+ </div>
+ <a id="btnCrearReserva" class="btn btn-success" href="#"><i class="fas fa-calendar-plus"></i> Crear Reserva Aquí</a>
+ <a id="btnEditarMesa" class="btn btn-primary" href="#"><i class="fas fa-edit"></i> Editar Mesa</a>
+ <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+ </div>
+ </div>
+ </div>
+</div>
+
+@section Scripts {
+<script>
+ const mapView = document.getElementById('mapView');
+ const tableView = document.getElementById('tableView');
+ const btnMapa = document.getElementById('btnMapa');
+ const btnTabla = document.getElementById('btnTabla');
+
+ function showView(view) {
+ const isMap = view === 'map';
+ mapView.style.display = isMap ? 'block' : 'none';
+ tableView.style.display = isMap ? 'none' : 'block';
+ btnMapa.classList.toggle('active', isMap);
+ btnTabla.classList.toggle('active', !isMap);
+ sessionStorage.setItem('mesas_view', view);
+ }
+
+ btnMapa?.addEventListener('click', () => showView('map'));
+ btnTabla?.addEventListener('click', () => showView('table'));
+
+ // Restore last view
+ (function(){
+ const v = sessionStorage.getItem('mesas_view');
+ if (v === 'table') showView('table');
+ })();
+
+ // Toast helper
+ function toast(msg, type) {
+ if (window.RestaurantApp && RestaurantApp.showToast) { RestaurantApp.showToast(msg, type||'info'); return; }
+ const el = document.createElement('div'); el.className = 'position-fixed top-0 end-0 p-3'; el.style.zIndex =1080;
+ el.innerHTML = `<div class="toast show text-bg-dark"><div class="toast-body">${msg}</div></div>`;
+ document.body.appendChild(el); setTimeout(()=>el.remove(),2000);
+ }
+
+ // Click mesa -> modal
+ document.addEventListener('click', (e) => {
+ const card = e.target.closest('.mesa-item');
+ if (!card) return;
+ const id = card.dataset.id, numero = card.dataset.numero, zona = card.dataset.zona, cap = card.dataset.capacidad, estado = card.dataset.estado;
+ document.getElementById('mesaModalTitle').textContent = `Mesa #${numero} - ${zona}`;
+ document.getElementById('mesaInfo').textContent = `Capacidad ${cap} • Zona ${zona}`;
+ const badge = document.getElementById('mesaEstadoBadge');
+ badge.textContent = estado; badge.className = 'badge ' + estadoToBadge(estado, true);
+ const edit = document.getElementById('btnEditarMesa'); edit.href = `/Mesas/Edit/${id}`;
+ const reservar = document.getElementById('btnCrearReserva'); reservar.href = `/Reservas/Create?mesaId=${id}`;
+ const modal = new bootstrap.Modal(document.getElementById('mesaModal')); modal.show();
+ document.querySelectorAll('.estadoOpt').forEach(a => a.onclick = (ev) => { ev.preventDefault(); cambiarEstado(id, a.dataset.estado, card); });
+ });
+
+ function estadoToBadge(estado, mapColors){
+ switch (estado){
+ case 'Disponible': return mapColors ? 'estado-Disponible' : 'bg-success';
+ case 'Ocupada': return mapColors ? 'estado-Ocupada' : 'bg-danger';
+ case 'Reservada': return mapColors ? 'estado-Reservada' : 'bg-warning text-dark';
+ case 'Mantenimiento': return mapColors ? 'estado-Mantenimiento' : 'bg-secondary';
+ default: return 'bg-secondary';
+ }
+ }
+
+ async function cambiarEstado(id, estado, card){
+ try {
+ const resp = await fetch(`/Mesas/CambiarEstado`, { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify({ id, estado }) });
+ if (resp.ok){
+ toast('Estado actualizado', 'success');
+ // Update UI
+ if (card){
+ const badge = card.querySelector('.badge');
+ card.dataset.estado = estado;
+ badge.textContent = estado;
+ badge.className = 'badge estado-badge ' + estadoToBadge(estado, true);
+ }
+ // Update modal badge
+ const badge2 = document.getElementById('mesaEstadoBadge');
+ if (badge2){ badge2.textContent = estado; badge2.className = 'badge ' + estadoToBadge(estado, true); }
+ } else {
+ toast('No se pudo cambiar el estado', 'danger');
+ }
+ } catch { toast('Error de red', 'danger'); }
+ }
+
+ // Auto refresh cada30s
+ setInterval(async () => {
+ try {
+ const qs = new URLSearchParams(window.location.search);
+ const zona = qs.get('zona') || '';
+ const estado = qs.get('estado') || '';
+ const resp = await fetch(`/Mesas/ListJson?zona=${encodeURIComponent(zona)}&estado=${encodeURIComponent(estado)}`);
+ if (!resp.ok) throw new Error('no json');
+ const data = await resp.json();
+ data?.forEach(m => {
+ const card = document.querySelector(`.mesa-item[data-id='${m.id||m.Id}']`);
+ if (card){
+ const estado = m.estado || m.Estado;
+ card.dataset.estado = estado;
+ const badge = card.querySelector('.badge');
+ badge.textContent = estado; badge.className = 'badge estado-badge ' + estadoToBadge(estado, true);
+ }
+ });
+ } catch { }
+ },30000);
+</script>
+}

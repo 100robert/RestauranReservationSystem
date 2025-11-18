@@ -1,0 +1,29 @@
+@using System.Linq
+@{
+ var modelState = ViewData?.ModelState;
+ bool hasErrors = false;
+ if (modelState != null)
+ {
+ foreach (var v in modelState.Values)
+ {
+ if (v.Errors.Count >0) { hasErrors = true; break; }
+ }
+ }
+}
+@if (hasErrors)
+{
+ <div class="alert alert-danger alert-dismissible fade show" role="alert">
+ <i class="fas fa-triangle-exclamation me-2"></i>
+ <strong>Por favor corrige los errores:</strong>
+ <ul class="mb-0 mt-2">
+ @foreach (var state in ViewData.ModelState.Values)
+ {
+ foreach (var err in state.Errors)
+ {
+ <li>@err.ErrorMessage</li>
+ }
+ }
+ </ul>
+ <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+ </div>
+}

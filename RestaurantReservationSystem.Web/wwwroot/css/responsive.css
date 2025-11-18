@@ -1,0 +1,114 @@
+/* responsive.css - Bootstrap5 helpers and overrides for responsive design */
+
+/* Breakpoints reference
+ xs: <576px
+ sm: >=576px
+ md: >=768px
+ lg: >=992px
+ xl: >=1200px
+*/
+
+/* Base responsive images */
+img, svg, video { max-width:100%; height: auto; }
+
+/* Utility: hide helpers matching naming used in views */
+@media (max-width:767.98px) { .col-md-hide { display: none !important; } }
+@media (max-width:575.98px) { .col-sm-hide { display: none !important; } }
+
+/* Typography scaling */
+html { font-size:16px; }
+@media (max-width:575.98px) { html { font-size:14px; } }
+
+/* Container spacing */
+.container, .container-fluid { padding-left:20px; padding-right:20px; }
+@media (max-width:575.98px) { .container, .container-fluid { padding-left:10px; padding-right:10px; } }
+
+/* Navbar behavior */
+/* Mobile: ensure collapsed look spacing */
+@media (max-width:575.98px) {
+ .navbar .navbar-nav .nav-link { padding-top: .5rem; padding-bottom: .5rem; }
+}
+/* Desktop visible items (Bootstrap handles; helpers here if needed) */
+@media (min-width:992px) {
+ .navbar .navbar-collapse { display: flex !important; }
+}
+
+/* Sidebar behavior */
+@media (max-width:575.98px) {
+ #sidebarStatic { display: none !important; }
+}
+@media (min-width:576px) and (max-width:991.98px) {
+ #sidebarStatic { width:64px; }
+ #sidebarStatic .sidebar-nav .nav-link { text-align: center; padding: .5rem .25rem; }
+ #sidebarStatic .sidebar-nav .nav-link span, #sidebarStatic .sidebar-nav .nav-link .text { display: none; }
+}
+@media (min-width:992px) {
+ #sidebarStatic { display: block; }
+}
+
+/* Buttons full width on forms in mobile */
+@media (max-width:575.98px) {
+ .btn, .btn-group .btn { width:100%; }
+ .btn + .btn { margin-top: .5rem; }
+}
+
+/* Cards grid helpers */
+.card-grid { display: grid; gap:1rem; }
+@media (max-width:575.98px) { .card-grid { grid-template-columns:1fr; } }
+@media (min-width:576px) and (max-width:991.98px) { .card-grid { grid-template-columns: repeat(2,1fr); } }
+@media (min-width:992px) { .card-grid { grid-template-columns: repeat(3,1fr); } }
+@media (min-width:1200px) { .card-grid { grid-template-columns: repeat(4,1fr); } }
+
+/* Grid columns generic override */
+@media (max-width:575.98px) { .grid-xs-1 { grid-template-columns:1fr !important; } }
+@media (min-width:576px) and (max-width:991.98px) { .grid-sm-2 { grid-template-columns: repeat(2,1fr) !important; } }
+@media (min-width:992px) { .grid-lg-3 { grid-template-columns: repeat(3,1fr) !important; } .grid-lg-4 { grid-template-columns: repeat(4,1fr) !important; } }
+
+/* Tables: card view in mobile using data-label attributes */
+/* Apply .mobile-card-table on a table to enable this behavior */
+.mobile-card-table thead { display: table-header-group; }
+@media (max-width:575.98px) {
+ .mobile-card-table { border:0; }
+ .mobile-card-table thead { display: none; }
+ .mobile-card-table tr { display: block; margin-bottom: .75rem; border:1px solid #e9ecef; border-radius: .5rem; overflow: hidden; }
+ .mobile-card-table td { display: flex; width:100%; justify-content: space-between; align-items: center; padding: .5rem .75rem; border:0; border-bottom:1px solid #f1f3f5; }
+ .mobile-card-table td:last-child { border-bottom:0; }
+ .mobile-card-table td::before { content: attr(data-label); font-weight:600; color: #6c757d; margin-right:1rem; }
+ /* Action cells align end */
+ .mobile-card-table td.actions { justify-content: flex-end; }
+}
+
+/* Tables: show4-5 cols in tablets (auto managed via col-*-hide helpers) */
+
+/* Forms: labels over inputs on mobile */
+@media (max-width:575.98px) {
+ .form-horizontal .row > [class*="col-"] { display: block; width:100%; }
+ .form-horizontal .form-label { display: block; margin-bottom: .25rem; }
+}
+/* Desktop: labels side-by-side (if using .form-horizontal) */
+@media (min-width:992px) {
+ .form-horizontal .form-label { text-align: right; padding-top: .5rem; }
+}
+
+/* Modals larger on mobile (reduce margins) */
+@media (max-width:575.98px) {
+ .modal-dialog { margin: .5rem; max-width:95vw; }
+}
+
+/* Tablet layouts */
+@media (min-width:576px) and (max-width:991.98px) {
+ /* Navbar more compact */
+ .navbar .navbar-nav .nav-link { padding: .5rem .75rem; }
+}
+
+/* Desktop defaults */
+@media (min-width:992px) {
+ /* Ensure sidebar visible; grid3-4 columns handled above */
+}
+
+/* Header sizes scale */
+@media (max-width:575.98px) {
+ h1 { font-size:1.5rem; }
+ h2 { font-size:1.25rem; }
+ h3 { font-size:1.1rem; }
+}

@@ -1,0 +1,120 @@
+@model RestaurantReservationSystem.Web.DTOs.ReservaDto
+
+@{
+    ViewData["Title"] = "Detalles de Reserva";
+}
+
+<div class="container mt-4">
+@* Mensajes *@
+  @if (TempData["success"] != null)
+    {
+ <div class="alert alert-success alert-dismissible fade show">
+   <i class="fas fa-check-circle"></i> @TempData["success"]
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["error"] != null)
+    {
+ <div class="alert alert-danger alert-dismissible fade show">
+   <i class="fas fa-exclamation-circle"></i> @TempData["error"]
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+ </div>
+    }
+
+    <div class="card shadow-sm">
+  <div class="card-header bg-info text-white">
+       <h3 class="mb-0"><i class="fas fa-calendar-check"></i> Detalles de Reserva #@Model.Id</h3>
+   </div>
+        <div class="card-body">
+ @{
+       var estadoClass = Model.Estado switch
+      {
+  "Confirmada" => "success",
+ "Cancelada" => "danger",
+        "Completada" => "primary",
+     "NoAsistio" => "warning",
+      _ => "secondary"
+         };
+     }
+
+    <div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card bg-light">
+    <div class="card-body">
+  <h5 class="card-title"><i class="fas fa-user"></i> Información del Cliente</h5>
+  <dl class="row mb-0">
+      <dt class="col-sm-4">Cliente:</dt>
+      <dd class="col-sm-8"><strong>@Model.ClienteNombre</strong></dd>
+       </dl>
+     </div>
+     </div>
+     </div>
+
+   <div class="col-md-6">
+ <div class="card bg-light">
+      <div class="card-body">
+       <h5 class="card-title"><i class="fas fa-table"></i> Información de la Mesa</h5>
+     <dl class="row mb-0">
+        <dt class="col-sm-4">Mesa:</dt>
+    <dd class="col-sm-8"><strong>Mesa @Model.MesaNumero</strong></dd>
+     </dl>
+    </div>
+   </div>
+    </div>
+ </div>
+
+    <div class="row">
+   <div class="col-md-6">
+    <dl class="row">
+       <dt class="col-sm-4">Fecha:</dt>
+       <dd class="col-sm-8">
+  <i class="fas fa-calendar"></i> @Model.FechaReserva.ToString("dddd, dd/MM/yyyy")
+    </dd>
+
+  <dt class="col-sm-4">Hora:</dt>
+     <dd class="col-sm-8">
+  <i class="fas fa-clock"></i> @Model.HoraReserva.ToString(@"hh\:mm")
+        </dd>
+
+     <dt class="col-sm-4">Personas:</dt>
+  <dd class="col-sm-8">
+       <i class="fas fa-users"></i> @Model.NumeroPersonas personas
+     </dd>
+   </dl>
+ </div>
+
+    <div class="col-md-6">
+    <dl class="row">
+     <dt class="col-sm-4">Estado:</dt>
+      <dd class="col-sm-8">
+<span class="badge bg-@estadoClass fs-6">@Model.Estado</span>
+     </dd>
+
+     <dt class="col-sm-4">Observaciones:</dt>
+      <dd class="col-sm-8">@(Model.Observaciones ?? "-")</dd>
+ </dl>
+        </div>
+      </div>
+ </div>
+    </div>
+
+    @* Acciones *@
+    <div class="mt-4 d-flex gap-2">
+ @if (Model.Estado != "Completada" && Model.Estado != "Cancelada")
+   {
+   <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+    <i class="fas fa-edit"></i> Editar
+     </a>
+      <form asp-action="Cancelar" asp-route-id="@Model.Id" method="post" class="d-inline">
+    <button type="submit" class="btn btn-danger" 
+ onclick="return confirm('¿Está seguro de cancelar esta reserva?')">
+ <i class="fas fa-times"></i> Cancelar Reserva
+  </button>
+        </form>
+ }
+     <a asp-action="Index" class="btn btn-secondary">
+       <i class="fas fa-arrow-left"></i> Volver
+ </a>
+    </div>
+</div>

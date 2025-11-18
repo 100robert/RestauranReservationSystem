@@ -1,0 +1,78 @@
+@model IEnumerable<RestaurantReservationSystem.Web.DTOs.ReservaDto>
+@{
+ var fecha = ViewBag.Fecha as DateTime? ?? DateTime.Today;
+ ViewData["Title"] = $"Reservas del Día {fecha:dd MMM yyyy}";
+ var confirmadas = ViewBag.Confirmadas as int? ??0;
+ var personas = ViewBag.Personas as int? ??0;
+ var mesasEnUso = ViewBag.MesasEnUso as int? ??0;
+ var ocupacion = ViewBag.Ocupacion as int? ??0;
+}
+
+<div class="container py-3 py-lg-4">
+ <div class="d-flex align-items-center justify-content-between mb-3">
+ <div>
+ <h1 class="h3 mb-1">Reservas del Día @fecha:dd MMM yyyy</h1>
+ <p class="text-muted mb-0">Cronograma y acciones rápidas</p>
+ </div>
+ <a asp-controller="Reservas" asp-action="Create" class="btn btn-success"><i class="fas fa-calendar-plus"></i> Nueva Reserva</a>
+ </div>
+
+ <div class="row g-3 mb-3">
+ <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="text-muted small">Confirmadas</div><div class="h4 mb-0">@confirmadas</div></div></div>
+ <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="text-muted small">Personas</div><div class="h4 mb-0">@personas</div></div></div>
+ <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="text-muted small">Mesas en uso</div><div class="h4 mb-0">@mesasEnUso</div></div></div>
+ <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="text-muted small">Ocupación</div><div class="h4 mb-0">@ocupacion%</div></div></div>
+ </div>
+
+ <div class="card shadow-sm">
+ <div class="card-header bg-light"><i class="fas fa-stream"></i> Cronograma</div>
+ <div class="card-body">
+ @if (Model != null && Model.Any())
+ {
+ <div class="row g-2">
+ @foreach (var r in Model.OrderBy(x => x.HoraReserva))
+ {
+ <div class="col-12 col-md-6 col-lg-4">
+ <div class="border rounded p-2 h-100">
+ <div class="d-flex align-items-center justify-content-between">
+ <div class="fw-bold"><i class="fas fa-clock me-1"></i> @r.HoraReserva.ToString(@"hh\:mm")</div>
+ <span class="badge bg-@(r.Estado=="Confirmada"?"success":r.Estado=="Cancelada"?"danger":"secondary")">@r.Estado</span>
+ </div>
+ <div class="small text-muted">Mesa @r.MesaNumero • <i class="fas fa-users"></i> @r.NumeroPersonas</div>
+ <div><strong>@r.ClienteNombre</strong></div>
+ @if (!string.IsNullOrWhiteSpace(r.Observaciones))
+ {<div class="small text-muted"><i class="fas fa-sticky-note"></i> @r.Observaciones</div>}
+ <div class="mt-2 d-flex gap-2">
+ <form asp-controller="Reservas" asp-action="MarcarCompletada" asp-route-id="@r.Id" method="post" class="d-inline">
+ <button class="btn btn-sm btn-outline-success"><i class="fas fa-check"></i></button>
+ </form>
+ <form asp-controller="Reservas" asp-action="Cancelar" asp-route-id="@r.Id" method="post" class="d-inline">
+ <button class="btn btn-sm btn-outline-danger"><i class="fas fa-ban"></i></button>
+ </form>
+ <a href="tel:@(ViewBag.ClienteTelefonos?[r.Id] ?? "")" class="btn btn-sm btn-outline-primary"><i class="fas fa-phone"></i></a>
+ <button type="button" class="btn btn-sm btn-outline-secondary" onclick="notaRapida(@r.Id)"><i class="fas fa-sticky-note"></i></button>
+ </div>
+ </div>
+ </div>
+ }
+ </div>
+ }
+ else
+ {
+ <div class="text-center text-muted">No hay reservas para hoy</div>
+ }
+ </div>
+ </div>
+</div>
+
+@section Scripts {
+<script>
+ function notaRapida(id){
+ const nota = prompt('Agregar nota:');
+ if (!nota) return;
+ fetch(`/Reservas/AgregarNota/${id}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ nota }) })
+ .then(r=>{ if(r.ok) location.reload(); else alert('No se pudo guardar'); })
+ .catch(()=>alert('Error de red'));
+ }
+</script>
+}

@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36623.8 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantReservationSystem.Web", "RestaurantReservationSystem.Web\RestaurantReservationSystem.Web.csproj", "{604672D4-7F3C-471D-818D-1C545570E0AC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantReservationSystem.Domain", "RestaurantReservationSystem.Domain\RestaurantReservationSystem.Domain.csproj", "{4411CB4A-C87B-463D-B51B-CBC4D778276A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RestaurantReservationSystem.Infrastructure", "RestaurantReservationSystem.Infrastructure\RestaurantReservationSystem.Infrastructure.csproj", "{2584D78C-9ADC-4E51-9DE7-7B914FC33E82}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{604672D4-7F3C-471D-818D-1C545570E0AC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{604672D4-7F3C-471D-818D-1C545570E0AC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{604672D4-7F3C-471D-818D-1C545570E0AC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{604672D4-7F3C-471D-818D-1C545570E0AC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4411CB4A-C87B-463D-B51B-CBC4D778276A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4411CB4A-C87B-463D-B51B-CBC4D778276A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4411CB4A-C87B-463D-B51B-CBC4D778276A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4411CB4A-C87B-463D-B51B-CBC4D778276A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2584D78C-9ADC-4E51-9DE7-7B914FC33E82}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2584D78C-9ADC-4E51-9DE7-7B914FC33E82}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2584D78C-9ADC-4E51-9DE7-7B914FC33E82}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2584D78C-9ADC-4E51-9DE7-7B914FC33E82}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {8CD989F1-4C00-43A3-B405-D36156346E2B}
+	EndGlobalSection
+EndGlobal

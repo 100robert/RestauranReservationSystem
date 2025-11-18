@@ -1,0 +1,68 @@
+@{
+ var id = ViewData["id"]?.ToString() ?? "mesaSelectModal";
+ var titulo = ViewData["titulo"]?.ToString() ?? "Seleccionar Mesa";
+ var url = ViewData["url"]?.ToString() ?? "/Mesas/Disponibles"; // endpoint que retorna json de mesas disponibles
+}
+<div class="modal fade" id="@id" tabindex="-1" aria-hidden="true">
+ <div class="modal-dialog modal-lg modal-dialog-scrollable">
+ <div class="modal-content">
+ <div class="modal-header">
+ <h5 class="modal-title">@titulo</h5>
+ <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+ </div>
+ <div class="modal-body">
+ <div class="mb-2 d-flex gap-2">
+ <input type="date" id="ms_fecha" class="form-control" />
+ <input type="time" id="ms_hora" class="form-control" step="900" />
+ <input type="number" id="ms_personas" class="form-control" min="1" max="20" placeholder="Personas" />
+ <button class="btn btn-primary" type="button" id="ms_buscar"><i class="fas fa-search"></i></button>
+ </div>
+ <div id="ms_grid" class="row g-3"></div>
+ </div>
+ <div class="modal-footer">
+ <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+ </div>
+ </div>
+ </div>
+</div>
+
+@section Scripts {
+<script>
+ (function(){
+ const grid = document.getElementById('ms_grid');
+ async function buscar(){
+ const f = document.getElementById('ms_fecha').value;
+ const h = document.getElementById('ms_hora').value;
+ const p = document.getElementById('ms_personas').value;
+ const resp = await fetch(`@url?fecha=${encodeURIComponent(f)}&hora=${encodeURIComponent(h)}&personas=${encodeURIComponent(p)}`);
+ const mesas = await resp.json();
+ grid.innerHTML = '';
+ if(!mesas || mesas.length===0){ grid.innerHTML = '<div class="text-center text-muted">Sin mesas disponibles</div>'; return; }
+ mesas.forEach(m=>{
+ const col = document.createElement('div'); col.className='col-12 col-md-4';
+ col.innerHTML = `
+ <div class="card mesa-card h-100" data-id="${m.id||m.Id}" data-numero="${m.numero||m.Numero}" data-capacidad="${m.capacidad||m.Capacidad}" data-zona="${m.zona||m.Zona}">
+ <div class="card-body d-flex align-items-center justify-content-between">
+ <div>
+ <div class="fw-bold">Mesa ${m.numero||m.Numero}</div>
+ <div class="text-muted small">${m.zona||m.Zona} • Cap: ${m.capacidad||m.Capacidad}</div>
+ </div>
+ <button class="btn btn-success btn-sm seleccionar"><i class="fas fa-check"></i></button>
+ </div>
+ </div>`;
+ grid.appendChild(col);
+ });
+ grid.querySelectorAll('.seleccionar').forEach(btn=>{
+ btn.addEventListener('click', e=>{
+ const card = e.target.closest('.mesa-card');
+ const id = card.dataset.id; const numero = card.dataset.numero; const cap = card.dataset.capacidad; const zona = card.dataset.zona;
+ const ev = new CustomEvent('mesa-seleccionada', { detail:{ id, numero, cap, zona } });
+ document.getElementById('@id').dispatchEvent(ev);
+ const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('@id')); modal.hide();
+ });
+ });
+ }
+ document.getElementById('ms_buscar')?.addEventListener('click', buscar);
+ })();
+</script>
+}

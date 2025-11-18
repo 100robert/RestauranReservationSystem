@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+<xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+<xsd:complexType>
+   <xsd:choice maxOccurs="unbounded">
+<xsd:element name="metadata">
+  <xsd:complexType>
+      <xsd:sequence>
+      <xsd:element name="value" type="xsd:string" minOccurs="0" />
+       </xsd:sequence>
+       <xsd:attribute name="name" use="required" type="xsd:string" />
+  <xsd:attribute name="type" type="xsd:string" />
+        <xsd:attribute name="mimetype" type="xsd:string" />
+          <xsd:attribute ref="xml:space" />
+      </xsd:complexType>
+ </xsd:element>
+<xsd:element name="assembly">
+  <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+        <xsd:attribute name="name" type="xsd:string" />
+ </xsd:complexType>
+        </xsd:element>
+<xsd:element name="data">
+ <xsd:complexType>
+        <xsd:sequence>
+     <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+       <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+   </xsd:sequence>
+    <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+  <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+        <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+       <xsd:attribute ref="xml:space" use="preserve" />
+            </xsd:complexType>
+    </xsd:element>
+    <xsd:element name="resheader">
+ <xsd:complexType>
+              <xsd:sequence>
+   <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+       </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+   </xsd:choice>
+    </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  
+  <data name="ClienteNombreRequired" xml:space="preserve">
+    <value>El nombre del cliente es requerido</value>
+  </data>
+  <data name="ClienteNombreLength" xml:space="preserve">
+    <value>El nombre debe tener entre 3 y 100 caracteres</value>
+  </data>
+  <data name="ClienteEmailRequired" xml:space="preserve">
+    <value>El email del cliente es requerido</value>
+  </data>
+  <data name="ClienteEmailFormat" xml:space="preserve">
+    <value>El formato del email no es valido</value>
+  </data>
+  <data name="ClienteEmailDuplicado" xml:space="preserve">
+    <value>Ya existe un cliente con ese email</value>
+  </data>
+  <data name="ClienteTelefonoRequired" xml:space="preserve">
+    <value>El telefono es requerido</value>
+  </data>
+  <data name="ClienteTelefonoFormat" xml:space="preserve">
+ <value>El formato del telefono no es valido</value>
+  </data>
+  <data name="ClienteTelefonoDuplicado" xml:space="preserve">
+    <value>Ya existe un cliente con ese telefono</value>
+  </data>
+  
+  <data name="MesaNumeroRequired" xml:space="preserve">
+    <value>El numero de mesa es requerido</value>
+  </data>
+  <data name="MesaNumeroMinimo" xml:space="preserve">
+    <value>El numero de mesa debe ser mayor a 0</value>
+  </data>
+  <data name="MesaNumeroDuplicado" xml:space="preserve">
+    <value>Ya existe una mesa con ese numero</value>
+  </data>
+  <data name="MesaCapacidadRequired" xml:space="preserve">
+    <value>La capacidad es requerida</value>
+  </data>
+  <data name="MesaCapacidadRango" xml:space="preserve">
+    <value>La capacidad debe estar entre 1 y 20 personas</value>
+  </data>
+  <data name="MesaZonaRequired" xml:space="preserve">
+    <value>La zona es requerida</value>
+  </data>
+  <data name="MesaEstadoRequired" xml:space="preserve">
+    <value>El estado es requerido</value>
+  </data>
+  <data name="MesaNoDisponible" xml:space="preserve">
+    <value>La mesa no esta disponible para esa fecha y hora</value>
+  </data>
+  
+  <data name="ReservaClienteRequired" xml:space="preserve">
+    <value>Debe seleccionar un cliente</value>
+  </data>
+  <data name="ReservaMesaRequired" xml:space="preserve">
+  <value>Debe seleccionar una mesa</value>
+  </data>
+  <data name="ReservaFechaRequired" xml:space="preserve">
+    <value>La fecha de reserva es requerida</value>
+  </data>
+  <data name="ReservaFechaFutura" xml:space="preserve">
+    <value>La fecha de reserva debe ser hoy o posterior</value>
+  </data>
+  <data name="ReservaFechaMaxima" xml:space="preserve">
+ <value>No se pueden hacer reservas con mas de 60 dias de anticipacion</value>
+  </data>
+  <data name="ReservaHoraRequired" xml:space="preserve">
+    <value>La hora de reserva es requerida</value>
+  </data>
+  <data name="ReservaHoraRango" xml:space="preserve">
+  <value>La hora debe estar entre las 12:00 y las 23:00</value>
+  </data>
+  <data name="ReservaNumeroPersonasRequired" xml:space="preserve">
+    <value>El numero de personas es requerido</value>
+  </data>
+  <data name="ReservaNumeroPersonasInvalido" xml:space="preserve">
+    <value>Minimo 1 persona, maximo 20</value>
+  </data>
+  <data name="ReservaConflictoHorario" xml:space="preserve">
+    <value>Hay conflicto de horarios. La mesa ya esta reservada para esa fecha y hora</value>
+  </data>
+  <data name="ReservaCapacidadInsuficiente" xml:space="preserve">
+    <value>La mesa seleccionada no tiene capacidad suficiente</value>
+  </data>
+  
+  <data name="HorarioDiaRequired" xml:space="preserve">
+    <value>El dia es requerido</value>
+  </data>
+  <data name="HorarioAperturaRequired" xml:space="preserve">
+    <value>La hora de apertura es requerida</value>
+  </data>
+  <data name="HorarioCierreRequired" xml:space="preserve">
+    <value>La hora de cierre es requerida</value>
+  </data>
+  <data name="HorarioCierreInvalido" xml:space="preserve">
+    <value>La hora de cierre debe ser posterior a la hora de apertura</value>
+  </data>
+  <data name="HorarioCapacidadRequired" xml:space="preserve">
+    <value>La capacidad maxima es requerida</value>
+  </data>
+  
+  <data name="ClienteCreadoExito" xml:space="preserve">
+    <value>Cliente creado exitosamente</value>
+  </data>
+  <data name="ClienteActualizadoExito" xml:space="preserve">
+ <value>Cliente actualizado exitosamente</value>
+  </data>
+  <data name="ClienteEliminadoExito" xml:space="preserve">
+    <value>Cliente eliminado exitosamente</value>
+  </data>
+  <data name="MesaCreadaExito" xml:space="preserve">
+    <value>Mesa creada exitosamente</value>
+  </data>
+  <data name="MesaActualizadaExito" xml:space="preserve">
+    <value>Mesa actualizada exitosamente</value>
+  </data>
+  <data name="MesaEliminadaExito" xml:space="preserve">
+    <value>Mesa eliminada exitosamente</value>
+  </data>
+  <data name="MesaEstadoCambiado" xml:space="preserve">
+    <value>Estado de la mesa cambiado exitosamente</value>
+  </data>
+  <data name="ReservaCreadaExito" xml:space="preserve">
+    <value>Reserva creada exitosamente</value>
+  </data>
+  <data name="ReservaActualizadaExito" xml:space="preserve">
+    <value>Reserva actualizada exitosamente</value>
+  </data>
+  <data name="ReservaCanceladaExito" xml:space="preserve">
+    <value>Reserva cancelada exitosamente</value>
+  </data>
+  <data name="ReservaEliminadaExito" xml:space="preserve">
+    <value>Reserva eliminada exitosamente</value>
+  </data>
+  
+  <data name="ErrorGeneral" xml:space="preserve">
+    <value>Ocurrio un error. Por favor, intente nuevamente</value>
+  </data>
+  <data name="ErrorCargaDatos" xml:space="preserve">
+    <value>Error al cargar los datos</value>
+  </data>
+  <data name="ErrorGuardarDatos" xml:space="preserve">
+    <value>Error al guardar los datos</value>
+  </data>
+  <data name="ErrorEliminarDatos" xml:space="preserve">
+    <value>Error al eliminar el registro</value>
+  </data>
+  <data name="RegistroNoEncontrado" xml:space="preserve">
+    <value>Registro no encontrado</value>
+  </data>
+  <data name="OperacionCancelada" xml:space="preserve">
+    <value>Operacion cancelada</value>
+  </data>
+  
+</root>

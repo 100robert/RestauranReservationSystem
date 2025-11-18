@@ -1,0 +1,162 @@
+@model X.PagedList.IPagedList<dynamic>
+@using X.PagedList.Mvc.Core
+@{
+ ViewData["Title"] = "Usuarios";
+ var roles = ViewBag.Roles as IEnumerable<string> ?? new[] {"Administrador","Mesero","Cliente"};
+ string rolQ = ViewContext.HttpContext.Request.Query["rol"].ToString();
+ string estadoQ = ViewContext.HttpContext.Request.Query["estado"].ToString();
+ string q = ViewContext.HttpContext.Request.Query["q"].ToString();
+}
+
+<style>
+ .badge-role-Administrador{background:#0d6efd}
+ .badge-role-Mesero{background:#20c997}
+ .badge-role-Cliente{background:#6f42c1}
+ .badge-role{font-weight:700}
+ .table tbody tr:hover{filter:brightness(.98)}
+ .th-sort{cursor:pointer;user-select:none}
+ .th-sort .arrow{opacity:.5;margin-left:.25rem}
+</style>
+
+<div class="container py-3 py-lg-4">
+ <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+ <div>
+ <h1 class="h3 mb-1">Usuarios</h1>
+ <p class="text-muted mb-0">Administración de usuarios y roles</p>
+ </div>
+ <div class="d-flex gap-2">
+ <a asp-action="Create" class="btn btn-success"><i class="fas fa-user-plus"></i> Nuevo Usuario</a>
+ <a asp-action="ExportCsv" class="btn btn-outline-secondary"><i class="fas fa-file-csv"></i> Exportar CSV</a>
+ </div>
+ </div>
+
+ <partial name="_TempDataMessages" />
+
+ <div class="card shadow-sm mb-3">
+ <div class="card-body">
+ <form method="get" class="row g-2 align-items-end">
+ <div class="col-12 col-md-4">
+ <label class="form-label">Rol</label>
+ <select class="form-select" name="rol">
+ <option value="" selected="@string.IsNullOrEmpty(rolQ)">Todos</option>
+ @foreach (var r in roles){<option value="@r" selected="@(rolQ==r)">@r</option>}
+ </select>
+ </div>
+ <div class="col-12 col-md-3">
+ <label class="form-label">Estado</label>
+ <select class="form-select" name="estado">
+ <option value="" selected="@string.IsNullOrEmpty(estadoQ)">Todos</option>
+ <option value="Activo" selected="@(estadoQ=="Activo")">Activo</option>
+ <option value="Inactivo" selected="@(estadoQ=="Inactivo")">Inactivo</option>
+ </select>
+ </div>
+ <div class="col-12 col-md-3">
+ <label class="form-label">Búsqueda</label>
+ <div class="input-group">
+ <span class="input-group-text"><i class="fas fa-search"></i></span>
+ <input type="text" name="q" class="form-control" value="@q" placeholder="Nombre o email" />
+ </div>
+ </div>
+ <div class="col-12 col-md-2 d-flex gap-2">
+ <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter"></i> Filtrar</button>
+ <a asp-action="Index" class="btn btn-secondary w-100"><i class="fas fa-redo"></i> Limpiar</a>
+ </div>
+ </form>
+ </div>
+ </div>
+
+ <div class="card shadow-sm">
+ <div class="card-body p-0">
+ @if (Model != null && Model.Any())
+ {
+ <div class="table-responsive">
+ <table id="usersTable" class="table table-hover align-middle mb-0">
+ <thead class="table-light">
+ <tr>
+ <th class="th-sort" data-sort="nombre">Nombre <span class="arrow">?</span></th>
+ <th class="th-sort" data-sort="email">Email <span class="arrow">?</span></th>
+ <th>Rol</th>
+ <th class="th-sort" data-sort="estado">Estado <span class="arrow">?</span></th>
+ <th class="th-sort" data-sort="ultimo">Último acceso <span class="arrow">?</span></th>
+ <th class="text-end">Acciones</th>
+ </tr>
+ </thead>
+ <tbody>
+ @foreach (var u in Model)
+ {
+ string nombre = u.Nombre ?? u.UserName ?? "";
+ string email = u.Email ?? "";
+ string rol = u.Rol ?? u.Role ?? "";
+ string estado = (u.Activo ?? u.IsActive ?? true) ? "Activo" : "Inactivo";
+ DateTime? last = (DateTime?)u.UltimoAcceso ?? (DateTime?)u.LastAccessAt;
+ string roleBadge = "badge-role " + ($"badge-role-{rol}");
+ <tr>
+ <td data-nombre="@nombre"><strong>@nombre</strong></td>
+ <td data-email="@email"><a href="mailto:@email">@email</a></td>
+ <td>
+ <span class="badge @roleBadge">@rol</span>
+ </td>
+ <td data-estado="@estado">
+ <span class="badge @(estado=="Activo"?"bg-success":"bg-secondary")">@estado</span>
+ </td>
+ <td data-ultimo="@((last.HasValue? last.Value.ToString("yyyy-MM-dd HH:mm:ss"):""))">@(last?.ToString("dd MMM yyyy HH:mm") ?? "-")</td>
+ <td class="text-end">
+ <div class="btn-group">
+ <a asp-action="Details" asp-route-id="@u.Id" class="btn btn-sm btn-outline-info"><i class="fas fa-eye"></i></a>
+ <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-warning"><i class="fas fa-edit"></i></a>
+ <a asp-action="CambiarRol" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-user-shield"></i></a>
+ <button type="button" class="btn btn-sm btn-outline-danger" onclick="toggleEstado('@u.Id')"><i class="fas fa-ban"></i></button>
+ </div>
+ </td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
+ <div class="d-flex justify-content-between align-items-center p-3 border-top">
+ <div class="text-muted small">Mostrando @Model.FirstItemOnPage-@Model.LastItemOnPage de @Model.TotalItemCount</div>
+ <nav>
+ @Html.PagedListPager(Model, page => Url.Action("Index", new { page, rol = rolQ, estado = estadoQ, q }))
+ </nav>
+ </div>
+ }
+ else
+ {
+ <div class="text-center p-5">
+ <i class="fas fa-users fa-3x text-muted mb-3"></i>
+ <h5 class="mb-1">No hay usuarios</h5>
+ <a asp-action="Create" class="btn btn-success"><i class="fas fa-user-plus"></i> Nuevo Usuario</a>
+ </div>
+ }
+ </div>
+ </div>
+</div>
+
+@section Scripts {
+<script>
+ const table = document.getElementById('usersTable');
+ function sortBy(key){
+ if (!table) return; let dir = table.dataset.dir === 'asc' ? 'desc':'asc'; table.dataset.dir = dir;
+ const rows = Array.from(table.querySelectorAll('tbody tr'));
+ const get = tr => {
+ switch(key){
+ case 'nombre': return tr.querySelector('[data-nombre]')?.dataset.nombre || '';
+ case 'email': return tr.querySelector('[data-email]')?.dataset.email || '';
+ case 'estado': return tr.querySelector('[data-estado]')?.dataset.estado || '';
+ case 'ultimo': return tr.querySelector('[data-ultimo]')?.dataset.ultimo || '';
+ }
+ return '';
+ };
+ rows.sort((a,b)=>{const va=get(a), vb=get(b); return dir==='asc'?(''+va).localeCompare(''+vb):(''+vb).localeCompare(''+va);});
+ const tbody=table.querySelector('tbody'); rows.forEach(r=>tbody.appendChild(r));
+ }
+ table?.querySelectorAll('.th-sort').forEach(th=> th.addEventListener('click', ()=> sortBy(th.dataset.sort)));
+
+ async function toggleEstado(id){
+ try{
+ const resp = await fetch(`/Usuarios/ToggleEstado/${id}`,{method:'POST'});
+ if(resp.ok){ location.reload(); } else { alert('No se pudo cambiar el estado'); }
+ }catch{ alert('Error de red'); }
+ }
+</script>
+}

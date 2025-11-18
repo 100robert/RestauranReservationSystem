@@ -1,0 +1,244 @@
+@using RestaurantReservationSystem.Web.DTOs
+@{
+ ViewData["Title"] = "Inicio";
+ var reservas = ViewBag.ReservasHoy as IEnumerable<ReservaDto> ?? Enumerable.Empty<ReservaDto>();
+ int confirmadasHoy = reservas.Count(r => r.Estado == "Confirmada");
+ int personasEsperadas = ViewBag.PersonasEsperadas is int pe ? pe :0;
+ int mesasOcupadas = ViewBag.MesasOcupadas is int mo ? mo :0;
+ int? totalMesasOpt = ViewBag.TotalMesas as int?;
+ int capacidadDisponible = ViewBag.CapacidadDisponible is int cd ? cd :0;
+}
+
+<style>
+ :root {
+ --navy: #1a3a52;
+ --light-navy: #244b6a;
+ --purple: #6f42c1;
+ }
+
+ .hero {
+ position: relative;
+ background: var(--navy);
+ color: #fff;
+ border-radius:1rem;
+ overflow: hidden;
+ }
+ .hero::before {
+ content: "";
+ position: absolute;
+ inset:0;
+ background-image: url('https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1920&auto=format&fit=crop');
+ background-size: cover;
+ background-position: center;
+ opacity: .3; /* Imagen con opacidad0.3 */
+ }
+ .hero-content { position: relative; z-index:1; }
+
+ .stat-card {
+ border:0;
+ border-radius:1rem;
+ box-shadow:00.5rem1rem rgba(0,0,0,.08);
+ transition: transform .15s ease, box-shadow .15s ease;
+ }
+ .stat-card:hover { transform: translateY(-2px); box-shadow:00.75rem1.5rem rgba(0,0,0,.12); }
+
+ .stat-icon {
+ width:56px; height:56px;
+ display: inline-flex; align-items: center; justify-content: center;
+ border-radius: .75rem; background: rgba(255,255,255,.2);
+ }
+
+ .stat-number { font-size:2.25rem; font-weight:800; line-height:1; }
+ .stat-label { opacity: .9; font-weight:600; letter-spacing: .2px; }
+
+ .bg-purple { background-color: var(--purple) !important; }
+
+ .quick-actions .btn {
+ border-radius: .75rem;
+ padding:1.1rem1.25rem;
+ text-align: left;
+ font-weight:600;
+ box-shadow:0 .25rem .75rem rgba(0,0,0,.06);
+ transition: transform .15s ease, box-shadow .15s ease;
+ }
+ .quick-actions .btn:hover { transform: translateY(-2px); box-shadow:0 .5rem1rem rgba(0,0,0,.12); }
+
+ .table thead th { font-weight:700; letter-spacing: .2px; }
+ .table tbody tr { transition: background-color .15s ease; }
+
+ h1, h2, h3, .display-4 { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+ body, p, td, th, a, li, div { font-family: Arial, Helvetica, sans-serif; }
+</style>
+
+<div class="container py-4 py-lg-5">
+ <!-- HEADER / HERO -->
+ <section class="hero p-4 p-md-5 mb-4 mb-lg-5">
+ <div class="hero-content text-center">
+ <h1 class="display-5 fw-bold mb-2">Bienvenido al Sistema de Reservas</h1>
+ <p class="lead mb-0">Gestiona las reservas de tu restaurante de forma eficiente</p>
+ </div>
+ </section>
+
+ <!-- Estadísticas de Hoy -->
+ <section class="mb-4 mb-lg-5">
+ <div class="row g-3 g-lg-4">
+ <!-- Reservas Confirmadas Hoy -->
+ <div class="col-12 col-md-6 col-xl-3">
+ <div class="card stat-card text-white bg-success h-100">
+ <div class="card-body d-flex align-items-center justify-content-between">
+ <div>
+ <div class="stat-label">Reservas Confirmadas Hoy</div>
+ <div class="stat-number">@confirmadasHoy</div>
+ </div>
+ <div class="stat-icon">
+ <i class="fas fa-calendar-check fa-lg"></i>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Personas Esperadas Hoy -->
+ <div class="col-12 col-md-6 col-xl-3">
+ <div class="card stat-card text-white bg-primary h-100">
+ <div class="card-body d-flex align-items-center justify-content-between">
+ <div>
+ <div class="stat-label">Personas Esperadas Hoy</div>
+ <div class="stat-number">@personasEsperadas</div>
+ </div>
+ <div class="stat-icon">
+ <i class="fas fa-users fa-lg"></i>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Mesas Ocupadas Ahora -->
+ <div class="col-12 col-md-6 col-xl-3">
+ <div class="card stat-card text-white bg-warning h-100">
+ <div class="card-body d-flex align-items-center justify-content-between">
+ <div>
+ <div class="stat-label">Mesas Ocupadas Ahora</div>
+ <div class="stat-number">
+ @mesasOcupadas@if(totalMesasOpt.HasValue){<text> de @totalMesasOpt</text>}
+ </div>
+ </div>
+ <div class="stat-icon">
+ <i class="fas fa-chair fa-lg"></i>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Capacidad Disponible -->
+ <div class="col-12 col-md-6 col-xl-3">
+ <div class="card stat-card text-white bg-purple h-100">
+ <div class="card-body d-flex align-items-center justify-content-between">
+ <div>
+ <div class="stat-label">Capacidad Disponible</div>
+ <div class="stat-number">@capacidadDisponible%</div>
+ </div>
+ <div class="stat-icon">
+ <i class="fas fa-percent fa-lg"></i>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- Próximas Reservas -->
+ <section class="mb-4 mb-lg-5">
+ <div class="d-flex align-items-center justify-content-between mb-3">
+ <h2 class="h4 mb-0">Próximas Reservas de Hoy</h2>
+ <a asp-controller="Reservas" asp-action="Index" class="btn btn-sm btn-outline-primary">
+ Ver todas
+ </a>
+ </div>
+
+ <div class="card shadow-sm">
+ <div class="card-body p-0">
+ @if (reservas != null && reservas.Any())
+ {
+ var proximas = reservas
+ .OrderBy(r => r.HoraReserva)
+ .Take(5)
+ .ToList();
+
+ <div class="table-responsive">
+ <table class="table table-hover mb-0 align-middle">
+ <thead class="table-light">
+ <tr>
+ <th>Hora</th>
+ <th>Cliente</th>
+ <th>Mesa</th>
+ <th>Personas</th>
+ <th>Estado</th>
+ </tr>
+ </thead>
+ <tbody>
+ @foreach (var r in proximas)
+ {
+ string rowClass = r.Estado == "Confirmada" ? "table-success" :
+ r.Estado == "Cancelada" ? "table-danger" :
+ r.Estado == "Completada" ? "table-primary" :
+ r.Estado == "NoAsistio" ? "table-warning" : "";
+ <tr class="@rowClass">
+ <td class="fw-bold">@r.HoraReserva.ToString(@"hh\:mm")</td>
+ <td>@r.ClienteNombre</td>
+ <td>Mesa @r.MesaNumero</td>
+ <td><i class="fas fa-users me-1"></i>@r.NumeroPersonas</td>
+ <td>
+ <span class="badge bg-dark-subtle text-dark fw-semibold">@r.Estado</span>
+ </td>
+ </tr>
+ }
+ </tbody>
+ </table>
+ </div>
+ }
+ else
+ {
+ <div class="p-4 text-center text-muted">
+ <i class="fas fa-calendar-times fa-2x mb-2"></i>
+ <div>No hay reservas registradas para hoy.</div>
+ </div>
+ }
+ </div>
+ </div>
+ </section>
+
+ <!-- Acciones Rápidas -->
+ <section class="quick-actions mb-4 mb-lg-5">
+ <h2 class="h4 mb-3">Acciones Rápidas</h2>
+ <div class="row g-3 g-lg-4">
+ <div class="col-12 col-md-6 col-xl-3">
+ <a asp-controller="Reservas" asp-action="Create" class="btn btn-primary w-100">
+ <i class="fas fa-calendar-plus me-2"></i> Crear Nueva Reserva
+ </a>
+ </div>
+ <div class="col-12 col-md-6 col-xl-3">
+ <a asp-controller="Clientes" asp-action="Create" class="btn btn-success w-100">
+ <i class="fas fa-user-plus me-2"></i> Registrar Cliente
+ </a>
+ </div>
+ <div class="col-12 col-md-6 col-xl-3">
+ <a asp-controller="Mesas" asp-action="Index" class="btn btn-warning w-100">
+ <i class="fas fa-chair me-2"></i> Consultar Mesas
+ </a>
+ </div>
+ <div class="col-12 col-md-6 col-xl-3">
+ <a asp-controller="Reservas" asp-action="ReporteMes" class="btn btn-outline-secondary w-100">
+ <i class="fas fa-chart-line me-2"></i> Generar Reporte
+ </a>
+ </div>
+ </div>
+ </section>
+
+ <!-- FOOTER -->
+ <footer class="border-top pt-3 mt-4 small text-muted d-flex gap-3 flex-wrap">
+ <a href="#" class="text-decoration-none">Contacto</a>
+ <a href="#" class="text-decoration-none">Políticas</a>
+ <a href="#" class="text-decoration-none">Ayuda</a>
+ <span class="ms-auto">© @DateTime.Now.Year</span>
+ </footer>
+</div>
