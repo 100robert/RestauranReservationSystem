@@ -90,7 +90,7 @@ namespace RestaurantReservationSystem.Web.Controllers
         }
 
         // GET: Reservas/Create
-        [Authorize(Roles = "Administrador,Mesero")] // staff crea
+        [Authorize] // Todos los usuarios autenticados pueden crear reservas
         public async Task<IActionResult> Create()
         {
             var vm = new ReservaCreateViewModel
@@ -101,14 +101,43 @@ namespace RestaurantReservationSystem.Web.Controllers
 
             try
             {
-                var clientes = await _unitOfWork.Clientes.GetAllAsync();
-                vm.Clientes = clientes.Select(c => new ClienteOptionViewModel
+                // Si es cliente, autocompletar su información
+                if (User.IsInRole("Cliente"))
                 {
-                    Id = c.Id,
-                    Email = c.Email ?? string.Empty,
-                    Telefono = c.Telefono ?? string.Empty,
-                    Text = $"{c.Nombre} - {c.Email}"
-                }).ToList();
+                    var userEmail = User?.Identity?.Name;
+                    if (!string.IsNullOrEmpty(userEmail))
+                    {
+                        var clientes = await _unitOfWork.Clientes.FindAsync(c => c.Email == userEmail);
+                        var cliente = clientes.FirstOrDefault();
+
+                        if (cliente != null)
+                        {
+                            vm.ClienteId = cliente.Id;
+                            vm.Clientes = new List<ClienteOptionViewModel>
+                            {
+                                new ClienteOptionViewModel
+                                {
+                                    Id = cliente.Id,
+                                    Email = cliente.Email ?? string.Empty,
+                                    Telefono = cliente.Telefono ?? string.Empty,
+                                    Text = $"{cliente.Nombre} - {cliente.Email}"
+                                }
+                            };
+                        }
+                    }
+                }
+                else
+                {
+                    // Admin y Mesero ven todos los clientes
+                    var clientes = await _unitOfWork.Clientes.GetAllAsync();
+                    vm.Clientes = clientes.Select(c => new ClienteOptionViewModel
+                    {
+                        Id = c.Id,
+                        Email = c.Email ?? string.Empty,
+                        Telefono = c.Telefono ?? string.Empty,
+                        Text = $"{c.Nombre} - {c.Email}"
+                    }).ToList();
+                }
             }
             catch (Exception ex)
             {
@@ -123,7 +152,7 @@ namespace RestaurantReservationSystem.Web.Controllers
 
         // GET: Reservas/Disponibilidad (AJAX)
         [HttpGet]
-        [Authorize(Roles = "Administrador,Mesero")] // staff consulta
+        [Authorize] // Todos los usuarios autenticados pueden consultar disponibilidad
         public async Task<IActionResult> Disponibilidad(DateTime fecha, TimeSpan hora, int personas)
         {
             try
@@ -162,7 +191,7 @@ namespace RestaurantReservationSystem.Web.Controllers
         // POST: Reservas/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Administrador,Mesero")] // staff crea
+        [Authorize] // Todos los usuarios autenticados pueden crear reservas
         public async Task<IActionResult> Create(ReservaCreateViewModel vm)
         {
             try
@@ -172,6 +201,29 @@ namespace RestaurantReservationSystem.Web.Controllers
                     await RellenarClientes(vm);
                     ViewBag.Estados = Estados;
                     return View(vm);
+                }
+
+                // Si es cliente, forzar que solo pueda crear reservas para sí mismo
+                if (User.IsInRole("Cliente"))
+                {
+                    var clienteEmail = User?.Identity?.Name;
+                    if (!string.IsNullOrEmpty(clienteEmail))
+                    {
+                        var clientes = await _unitOfWork.Clientes.FindAsync(c => c.Email == clienteEmail);
+                        var cliente = clientes.FirstOrDefault();
+            
+                        if (cliente != null)
+                        {
+                            vm.ClienteId = cliente.Id; // Forzar el ID del cliente logueado
+                        }
+                        else
+                        {
+                            TempData["error"] = "No se encontró tu perfil de cliente. Contacta al administrador.";
+                            await RellenarClientes(vm);
+                            ViewBag.Estados = Estados;
+                            return View(vm);
+                        }
+                    }
                 }
 
                 // Validaciones adicionales del lado del servidor
@@ -200,7 +252,16 @@ namespace RestaurantReservationSystem.Web.Controllers
                 if (exitoso && reservaId.HasValue)
                 {
                     TempData["success"] = mensaje;
-                    return RedirectToAction(nameof(Details), new { id = reservaId.Value });
+
+                    // Redirigir según el rol
+                    if (User.IsInRole("Cliente"))
+                    {
+                        return RedirectToAction("DashboardCliente", "Home");
+                    }
+                    else
+                    {
+                        return RedirectToAction(nameof(Details), new { id = reservaId.Value });
+                    }
                 }
                 else
                 {
@@ -222,8 +283,35 @@ namespace RestaurantReservationSystem.Web.Controllers
 
         private async Task RellenarClientes(ReservaCreateViewModel vm)
         {
-            var clientes = await _unitOfWork.Clientes.GetAllAsync();
-            vm.Clientes = clientes.Select(c => new ClienteOptionViewModel
+            if (User.IsInRole("Cliente"))
+            {
+                // Cliente solo ve su propia información
+                var userEmail = User?.Identity?.Name;
+                if (!string.IsNullOrEmpty(userEmail))
+                {
+                    var clientes = await _unitOfWork.Clientes.FindAsync(c => c.Email == userEmail);
+                    var cliente = clientes.FirstOrDefault();
+
+                    if (cliente != null)
+                    {
+                        vm.Clientes = new List<ClienteOptionViewModel>
+                        {
+                            new ClienteOptionViewModel
+                            {
+                                Id = cliente.Id,
+                                Email = cliente.Email ?? string.Empty,
+                                Telefono = cliente.Telefono ?? string.Empty,
+                                Text = $"{cliente.Nombre} - {cliente.Email}"
+                            }
+                        };
+                        return;
+                    }
+                }
+            }
+
+            // Admin y Mesero ven todos los clientes
+            var todosClientes = await _unitOfWork.Clientes.GetAllAsync();
+            vm.Clientes = todosClientes.Select(c => new ClienteOptionViewModel
             {
                 Id = c.Id,
                 Email = c.Email ?? string.Empty,
@@ -492,7 +580,7 @@ namespace RestaurantReservationSystem.Web.Controllers
         /// Valida si una mesa está disponible para una fecha/hora específica
         /// </summary>
         [HttpGet]
-        [Authorize(Roles = "Administrador,Mesero")] // staff valida
+        [Authorize] // Todos los usuarios autenticados pueden validar
         public async Task<IActionResult> ValidarDisponibilidad(int mesaId, string fecha, string hora, int reservaId = 0)
         {
             try

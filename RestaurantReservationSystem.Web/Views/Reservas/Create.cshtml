@@ -26,7 +26,14 @@
  <nav aria-label="breadcrumb" class="mb-3">
  <ol class="breadcrumb">
  <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
- <li class="breadcrumb-item"><a asp-controller="Reservas" asp-action="Index">Reservas</a></li>
+      @if (User.IsInRole("Administrador") || User.IsInRole("Mesero"))
+{
+      <li class="breadcrumb-item"><a asp-controller="Reservas" asp-action="Index">Reservas</a></li>
+    }
+  else
+    {
+       <li class="breadcrumb-item"><a asp-controller="Home" asp-action="DashboardCliente">Mis Reservas</a></li>
+   }
  <li class="breadcrumb-item active" aria-current="page">Nueva</li>
  </ol>
  </nav>
@@ -56,6 +63,8 @@
  </div>
  <div class="card-body">
  <div class="row g-3">
+ @if (User.IsInRole("Administrador") || User.IsInRole("Mesero"))
+ {
  <div class="col-12">
  <div class="form-check form-check-inline">
  <input class="form-check-input" type="radio" name="clienteMode" id="clienteExistente" value="existente" checked>
@@ -66,33 +75,51 @@
  <label class="form-check-label" for="clienteNuevo">Nuevo cliente</label>
  </div>
  </div>
-
- <!-- Cliente existente -->
- <div class="col-12 col-lg-6" id="clienteExistenteBox">
- <label class="form-label">Seleccionar Cliente</label>
- <div class="input-group">
- <span class="input-group-text"><i class="fas fa-search"></i></span>
- <select asp-for="ClienteId" class="form-select" id="ClienteId" required>
- <option value="">-- Selecciona --</option>
- @foreach (var c in Model.Clientes)
- {
- <option value="@c.Id" data-email="@c.Email" data-telefono="@c.Telefono">@c.Text</option>
  }
+ <div class="col-12 col-lg-6" id="clienteExistenteBox">
+ <label class="form-label">@(User.IsInRole("Cliente") ? "Tu información" : "Seleccionar Cliente")</label>
+ <div class="input-group">
+ <span class="input-group-text"><i class="fas fa-@(User.IsInRole("Cliente") ? "user" : "search")"></i></span>
+       @if (User.IsInRole("Cliente"))
+     {
+       <select asp-for="ClienteId" class="form-select" id="ClienteId" required disabled>
+     @foreach (var c in Model.Clientes)
+    {
+     <option value="@c.Id" data-email="@c.Email" data-telefono="@c.Telefono" selected>@c.Text</option>
+  }
+  </select>
+  <input type="hidden" asp-for="ClienteId" value="@Model.ClienteId" />
+    }
+      else
+      {
+          <select asp-for="ClienteId" class="form-select" id="ClienteId" required>
+         <option value="">-- Selecciona --</option>
+  @foreach (var c in Model.Clientes)
+    {
+           <option value="@c.Id" data-email="@c.Email" data-telefono="@c.Telefono">@c.Text</option>
+    }
  </select>
+     }
  </div>
  <span asp-validation-for="ClienteId" class="text-danger small"></span>
+       @if (!User.IsInRole("Cliente"))
+    {
  <div class="form-text">Escribe para filtrar. Muestra: Nombre - Email</div>
+       }
  <div class="mt-2 small text-muted" id="clienteInfo">
  <i class="fas fa-envelope me-1"></i><span id="infoEmail">—</span>
  <span class="mx-2">|</span>
  <i class="fas fa-phone me-1"></i><span id="infoTelefono">—</span>
  </div>
+   @if (User.IsInRole("Administrador") || User.IsInRole("Mesero"))
+{
  <div class="mt-2">
  <button type="button" id="btnVerificarCliente" class="btn btn-outline-primary btn-sm">
  <i class="fas fa-check-circle"></i> Verificar cliente
  </button>
  <a asp-controller="Clientes" asp-action="Create" class="btn btn-link btn-sm">Crear nuevo cliente</a>
  </div>
+  }
  </div>
 
  <!-- Nuevo cliente (solo para validación previa) -->
@@ -126,7 +153,6 @@
  </div>
  <div class="col-12">
  <div class="alert alert-info mb-0">Para crear el cliente, usa el formulario dedicado en Clientes. Aquí solo verificamos datos.</div>
- </div>
  </div>
  </div>
  </div>
@@ -240,7 +266,14 @@
  </div>
  </div>
  <div class="card-footer d-flex gap-2">
+     @if (User.IsInRole("Administrador") || User.IsInRole("Mesero"))
+      {
  <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+   }
+   else
+     {
+    <a asp-controller="Home" asp-action="DashboardCliente" class="btn btn-outline-secondary">Cancelar</a>
+   }
  <button type="submit" class="btn btn-primary" id="btnConfirmar">
  <i class="fas fa-check"></i> Confirmar Reserva
  </button>
